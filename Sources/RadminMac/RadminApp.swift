@@ -6,6 +6,9 @@ private let panel = Color(red: 0.085, green: 0.11, blue: 0.15)
 
 /// Closing the window quits, as in the Windows client's close button.
 private final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 

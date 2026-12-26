@@ -12,3 +12,30 @@ import Testing
     #expect(snapshot.sortedPeers[0].transport == "DirectTcp")
     #expect(snapshot.traffic.receivedBytes == 2400)
 }
+
+@Test func leavingUsesTheNetworkIdentifierInsteadOfItsName() throws {
+    let network = try JSONDecoder().decode(EngineNetwork.self, from: Data(#"{"name":"Synthetic","networkId":"00112233445566778899aabbccddeeff"}"#.utf8))
+    #expect(network.leaveCommand == ["command": "leave", "name": "00112233445566778899aabbccddeeff"])
+}
+
+@Test func onlyTheSoleAdministratorDeletesTheNetworkByLeaving() throws {
+    func snapshot(_ roles: String) throws -> EngineSnapshot {
+        try EngineSnapshot.decode(Data(#"{"vip":null,"networks":[{"name":"Synthetic","network_id":"abcd"}],\#(roles)"peers":{},"interface_ready":true,"interface_error":null,"traffic":{"sent_bytes":0,"received_bytes":0,"sent_frames":0,"received_frames":0,"dropped":0},"latency_ms":0}"#.utf8))
+    }
+    let sole = try snapshot(#""roles":{"abcd":{"7":2,"8":1}},"#)
+    #expect(sole.isLastAdministrator(7, of: sole.networks[0]))
+    #expect(!sole.isLastAdministrator(8, of: sole.networks[0]))
+    #expect(!sole.isLastAdministrator(nil, of: sole.networks[0]))
+    let shared = try snapshot(#""roles":{"abcd":{"7":2,"8":2}},"#)
+    #expect(!shared.isLastAdministrator(7, of: shared.networks[0]))
+    let unknown = try snapshot("")
+    #expect(!unknown.isLastAdministrator(7, of: unknown.networks[0]))
+    #expect(sole.networks[0].deleteCommand == ["command": "delete", "name": "abcd"])
+}
+
+@Test func gameNetworksComeFromTheCatalogMostPopulatedFirst() throws {
+    let catalog = try JSONSerialization.jsonObject(with: Data(#"[[{"name":"A","reported_count":3},{"name":"B","reported_count":150},{"name":"A","reported_count":3},{"name":"","reported_count":9}],42]"#.utf8))
+    #expect(GameNetwork.list(catalog: catalog) == [GameNetwork(name: "B", reportedCount: 150), GameNetwork(name: "A", reportedCount: 3)])
+    #expect(GameNetwork.list(catalog: nil).isEmpty)
+    #expect(GameNetwork.list(catalog: ["unexpected"]).isEmpty)
+}

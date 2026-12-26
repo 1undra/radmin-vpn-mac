@@ -37,6 +37,18 @@ final class RuntimeModel: ObservableObject {
     private var incoming = Data()
     private var sequence: UInt64 = 0
     private var generation = UUID()
+    /// Network the person is asked to confirm leaving, and whether that deletes it.
+    @Published var departure: Departure?
+    struct Departure: Identifiable {
+        let network: EngineNetwork
+        let deletes: Bool
+        var id: String { "\(network.id)-\(deletes)" }
+    }
+    @Published private(set) var gameNetworks: [GameNetwork] = []
+    @Published private(set) var searchPending = false
+    private var searchRequest: UInt64?
+    private var leavingNetwork: EngineNetwork?
+    private var deviceRID: UInt64?
     private var networkOperation: UInt64?
     private var networkActivity = EngineFailure.Activity.other
     /// Untranslated text of the latest failure, kept for diagnosis.
@@ -139,6 +151,17 @@ final class RuntimeModel: ObservableObject {
             networkPassword = ""
         } catch { operationMessage = explain(error, during: .join) }
     }
+    func join(game: String) {
+        guard !operationPending else { return }
+        do {
+            networkOperation = try send(["command": "join", "name": game]); networkActivity = .join
+            operationPending = true; operationMessage = L("Вход в сеть…")
+        } catch { operationMessage = explain(error, during: .join) }
+    }
+    func searchGames(_ query: String) {
+        do { searchRequest = try send(["command": "search", "name": query]); searchPending = true }
+        catch { operationMessage = explain(error, during: .other) }
+    }
     func createNetwork(name: String, password: String) {
         guard !operationPending else { return }
         do {
@@ -146,10 +169,16 @@ final class RuntimeModel: ObservableObject {
             operationPending = true; operationMessage = L("Создание сети…")
         } catch { operationMessage = explain(error, during: .create) }
     }
-    func leave(_ network: EngineNetwork) {
+    /// As in the Windows client, a network is deleted when its last administrator leaves.
+    func requestDeparture(from network: EngineNetwork) {
+        departure = Departure(network: network, deletes: snapshot?.isLastAdministrator(deviceRID, of: network) == true)
+    }
+    func leave(_ departure: Departure) {
         guard !operationPending else { return }
         do {
-            networkOperation = try send(["command": "leave", "name": network.name]); networkActivity = .leave
+            networkOperation = try send(departure.deletes ? departure.network.deleteCommand : departure.network.leaveCommand)
+            networkActivity = .leave
+            leavingNetwork = departure.deletes ? nil : departure.network
             operationPending = true; operationMessage = L("Выход из сети…")
         } catch { operationMessage = explain(error, during: .leave) }
     }
@@ -263,6 +292,7 @@ final class RuntimeModel: ObservableObject {
             case "ready": engineVersion = event["engine"] as? String ?? "OpenRad"
             case "device":
                 knownIdentity = true
+                deviceRID = (event["rid"] as? NSNumber)?.uint64Value
                 if let name = event["name"] as? String { deviceName = name }
                 if let address = event["vip"] as? String, address != lastAddress {
                     lastAddress = address
@@ -277,6 +307,7 @@ final class RuntimeModel: ObservableObject {
                 } else { connectionDetail = L(detail) }
                 if ["stopped", "error"].contains(phase) {
                     snapshot = nil; operationPending = false; lastTraffic = nil
+                    searchRequest = nil; searchPending = false
                     uploadRate = 0; downloadRate = 0
                     peerQuality = [:]; pingRequests = [:]
                     if phase == "error" { scheduleReconnect() }
@@ -309,17 +340,34 @@ final class RuntimeModel: ObservableObject {
                 }
             case "result":
                 let message = event["message"] as? String ?? "", failed = event["error"] as? Bool ?? false
+                if message == "Public networks updated" || (searchRequest != nil && (event["id"] as? NSNumber)?.uint64Value == searchRequest) {
+                    // Answers to earlier searches are ignored.
+                    guard (event["id"] as? NSNumber)?.uint64Value == searchRequest else { break }
+                    searchRequest = nil; searchPending = false
+                    if failed { operationMessage = explain(message, during: .other) }
+                    else { gameNetworks = GameNetwork.list(catalog: event["catalog"]) }
+                    break
+                }
                 let current = (event["id"] as? NSNumber)?.uint64Value == networkOperation
                 if current {
                     operationPending = false; networkOperation = nil
                     if !failed { showJoinNetwork = false; showCreateNetwork = false }
                 }
                 operationMessage = failed ? explain(message, during: current ? networkActivity : .other) : localizedEngineMessage(message)
+                // The server knows the current roles best: offer deletion if it refused.
+                if current {
+                    if failed, networkActivity == .leave, let network = leavingNetwork,
+                       EngineFailure.classify(message, during: .leave) == .lastAdministrator {
+                        departure = Departure(network: network, deletes: true)
+                    }
+                    leavingNetwork = nil
+                }
             case "reply":
                 if event["ok"] as? Bool == false {
                     let id = (event["id"] as? NSNumber)?.uint64Value
                     let ping = id.flatMap { pingRequests.removeValue(forKey: $0) }
                     if ping?.automatic == true { break }
+                    if id != nil && id == searchRequest { searchRequest = nil; searchPending = false }
                     let current = id != nil && id == networkOperation
                     operationMessage = explain(event["error"] as? String ?? "", during: current ? networkActivity : ping != nil ? .ping : .other)
                     if current { operationPending = false; networkOperation = nil }

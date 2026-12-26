@@ -165,7 +165,7 @@ fn main() -> Result<()> {
                         let result = (|| -> Result<()> {
                             let device = session_identity.get_or_load(|| identity(&profile, &request.name, worker_stop.clone()))?;
                             ensure!(!worker_stop.load(Ordering::Relaxed), "cancelled");
-                            emit(json!({"event":"device","name":device.node_name,"vip":device.vip}));
+                            emit(json!({"event":"device","name":device.node_name,"vip":device.vip,"rid":device.rid}));
                             phase("connecting", "Подключение к серверу Radmin");
                             let helper = std::env::current_exe()?.with_file_name("radmin-bridge");
                             let metrics = std::sync::Mutex::new(performance::PerformanceLog::open(&profile).ok());
@@ -191,12 +191,13 @@ fn main() -> Result<()> {
                     if let Some(worker) = running.take() { worker.stop(); }
                     phase("stopped", "Отключено");
                 },
-                "join" | "create" | "leave" | "retry_interface" | "retry_peers" | "ping" | "search" => {
+                "join" | "create" | "leave" | "delete" | "retry_interface" | "retry_peers" | "ping" | "search" => {
                     let current = running.as_ref().context("Connect first")?;
                     let command = match request.command.as_str() {
                         "join" => Command::Network(NetworkRequest::Join {name:request.name,password:request.password}),
                         "create" => Command::Network(NetworkRequest::Create {name:request.name,password:request.password.context("Network password is required")?}),
                         "leave" => Command::Leave(request.name),
+                        "delete" => Command::Network(NetworkRequest::Delete {network:request.name}),
                         "retry_interface" => Command::RetryInterface,
                         "retry_peers" => Command::RetryPeers,
                         "ping" => Command::Ping {peer:request.peer},

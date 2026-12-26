@@ -8,10 +8,11 @@ enum RadminAssets {
     @MainActor static let banner = Bundle.main.image(forResource: "RadminBanner")
 }
 
-/// Aligns the standard macOS close, minimize and zoom buttons with the taller
+/// Aligns the standard macOS close and minimize buttons with the taller
 /// colored title bar. An empty compact toolbar makes AppKit center them.
 struct WindowConfigurator: NSViewRepresentable {
     final class Probe: NSView {
+        private var behavior: NSKeyValueObservation?
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             guard let window else { return }
@@ -20,6 +21,15 @@ struct WindowConfigurator: NSViewRepresentable {
             window.titlebarSeparatorStyle = .none
             if window.toolbar == nil { window.toolbar = NSToolbar(identifier: "RadminTitleBar") }
             window.toolbarStyle = .unifiedCompact
+            // The Windows client has neither a full-screen nor a maximize button.
+            // SwiftUI restores its own behavior later, so the choice is reapplied on each change.
+            behavior = window.observe(\.collectionBehavior, options: [.initial]) { window, _ in
+                MainActor.assumeIsolated {
+                    guard !window.collectionBehavior.contains(.fullScreenNone) || window.collectionBehavior.contains(.fullScreenPrimary) else { return }
+                    window.collectionBehavior = window.collectionBehavior.subtracting([.fullScreenPrimary, .fullScreenAuxiliary]).union(.fullScreenNone)
+                }
+            }
+            window.standardWindowButton(.zoomButton)?.isHidden = true
         }
     }
     func makeNSView(context: Context) -> Probe { Probe() }
@@ -40,7 +50,6 @@ struct RadminTitleBar: View {
                 .lineLimit(1).fixedSize()
         }.environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore).accessibilityLabel("Radmin VPN")
-            .padding(.leading, 26) // Keep clear of the window buttons.
             .frame(maxWidth: .infinity).frame(height: Self.height).background(colors.titleBar)
             .background(WindowConfigurator())
     }
@@ -58,14 +67,24 @@ struct RadminActionButton: ButtonStyle {
         if dark { return highlighted ? Color(white: 0.91) : .clear }
         return highlighted ? Color(red: 0.392, green: 0.753, blue: 1.000) : Color(red: 0.627, green: 0.843, blue: 0.941)
     }
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.custom("Verdana-Bold", size: 13)).foregroundStyle(dark ? .white : Color(red: 0.157, green: 0.282, blue: 0.408))
-            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 8)
-            .frame(maxWidth: .infinity).frame(height: 33)
-            .background(fill.opacity(configuration.isPressed ? 0.7 : 1), in: RoundedRectangle(cornerRadius: 5))
-            .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(border, lineWidth: highlighted ? 2 : 1) }
-            .contentShape(Rectangle())
+    /// Dialog buttons keep a common minimum width instead of filling the panel.
+    var dialog = false
+    private struct Label: View {
+        let configuration: Configuration
+        let style: RadminActionButton
+        @Environment(\.isEnabled) private var enabled
+        var body: some View {
+            configuration.label.font(RadminFont.bold(15)).foregroundStyle(style.dark ? .white : Color(red: 0.157, green: 0.282, blue: 0.408))
+                .opacity(enabled ? 1 : 0.55)
+                .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 10)
+                .frame(minWidth: style.dialog ? 110 : 0, maxWidth: style.dialog ? nil : .infinity).frame(height: 33)
+                .background(enabled ? style.fill.opacity(configuration.isPressed ? 0.7 : 1) : style.disabled, in: RoundedRectangle(cornerRadius: 5))
+                .overlay { if enabled { RoundedRectangle(cornerRadius: 5).strokeBorder(style.border, lineWidth: style.highlighted ? 2 : 1) } }
+                .contentShape(Rectangle())
+        }
     }
+    private var disabled: Color { dark ? Color(red: 0.133, green: 0.165, blue: 0.208) : Color(red: 0.784, green: 0.867, blue: 0.922) }
+    func makeBody(configuration: Configuration) -> some View { Label(configuration: configuration, style: self) }
 }
 
 /// Dotted corner used by the Windows client; the native window edge resizes.

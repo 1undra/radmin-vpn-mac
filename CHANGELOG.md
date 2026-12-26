@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-- Creating a network whose name is already taken now says so.
+- Creating a network whose name is already taken now says so; every other failure
+  is also explained in plain words, with the technical text kept in connection details.
+- Leaving a network works again: the engine now receives its identifier.
+- When its last administrator leaves, a network is deleted after a warning.
+- Interface wording follows the labels published in the official Radmin VPN help.
+- Dialogs, text boxes and confirmations follow the Windows client, including the
+  searchable list of game networks; the full-screen button is removed.
 - The application is now simply named RadminVPN, and builds to `dist/RadminVPN.app`.
 - Interface translations for all macOS interface languages, selected automatically.
 

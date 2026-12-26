@@ -11,6 +11,14 @@ enum RadminAppearance: String, CaseIterable {
 
 struct RadminColors {
     let dark: Bool
+    static let crowded = Color(red: 1.000, green: 0.310, blue: 0.310)
+    static let badge = Color(red: 0.227, green: 0.459, blue: 0.686)
+    var tab: Color { dark ? card : Color(red: 0.941, green: 0.976, blue: 1.000) }
+    var tabInactive: Color { dark ? Color(red: 0.118, green: 0.149, blue: 0.192) : Color(red: 0.698, green: 0.918, blue: 1.000) }
+    var list: Color { dark ? Color(red: 0.094, green: 0.149, blue: 0.200) : .white }
+    var field: Color { dark ? Color(red: 0.173, green: 0.314, blue: 0.471) : .white }
+    var fieldBorder: Color { dark ? Color(red: 0.243, green: 0.384, blue: 0.541) : Color(red: 0.745, green: 0.839, blue: 0.902) }
+    var fieldFocus: Color { dark ? Color(red: 0.161, green: 0.510, blue: 0.855) : Color(red: 0.392, green: 0.753, blue: 1.000) }
     static let teal = Color(red: 0.17, green: 0.73, blue: 0.82)
     var wordmark: Color { dark ? Color(red: 0.196, green: 0.733, blue: 0.835) : Color(red: 0.110, green: 0.690, blue: 0.871) }
     var titleBar: Color { dark ? card : .white }
@@ -25,7 +33,7 @@ struct RadminColors {
     }
     var background: Color { dark ? Color(red: 0.055, green: 0.086, blue: 0.129) : Color(red: 0.851, green: 0.918, blue: 0.965) }
     var card: Color { dark ? Color(red: 0.145, green: 0.18, blue: 0.239) : .white }
-    var selected: Color { dark ? Color(red: 0.17, green: 0.32, blue: 0.47) : Color.accentColor.opacity(0.17) }
+    var selected: Color { dark ? Color(red: 0.17, green: 0.32, blue: 0.47) : Color(red: 0.722, green: 0.867, blue: 1.000) }
 }
 
 struct RadminWindow: View {
@@ -47,7 +55,6 @@ private struct RadminWindowContent: View {
     @Environment(\.colorScheme) private var scheme
     @State private var collapsed: Set<String> = []
     @State private var selection: PeerRowSelection?
-    @State private var leaving: EngineNetwork?
     @State private var showDetails = false
     private var colors: RadminColors { RadminColors(dark: scheme == .dark) }
     private var address: String { model.snapshot?.vip ?? model.lastAddress ?? "—" }
@@ -82,13 +89,13 @@ private struct RadminWindowContent: View {
                 }
                 Spacer(minLength: 0)
             }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
-                .font(.custom("Verdana", size: 13)).foregroundStyle(colors.text).lineLimit(1).padding(.horizontal, 15).frame(height: 35)
+                .font(RadminFont.text(15)).foregroundStyle(colors.text).lineLimit(1).padding(.horizontal, 15).frame(height: 35)
 
             HStack(spacing: 6) {
                 Button(action: power) {
                     VStack(spacing: 1) {
                         Image(systemName: "power").font(.system(size: 18, weight: .heavy))
-                        if model.active { Text("ON").font(.custom("Verdana-Bold", size: 13)) }
+                        if model.active { Text("ON").font(RadminFont.bold(14)) }
                     }.foregroundStyle(.white).frame(width: 68, height: 68)
                         .background { Circle().fill(RadialGradient(colors: colors.power(on: model.active), center: .center, startRadius: 0, endRadius: 34)) }
                         .padding(2.5).background(Circle().fill(colors.powerRing))
@@ -97,10 +104,10 @@ private struct RadminWindowContent: View {
                     .accessibilityLabel(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                     .help(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(model.deviceName).font(.custom("Verdana-Bold", size: 15)).foregroundStyle(Color(red: 0.247, green: 0.635, blue: 0.710)).lineLimit(1)
-                    Text(address).font(.custom("Verdana-Bold", size: 14)).foregroundStyle(colors.text).textSelection(.enabled)
+                    Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(Color(red: 0.247, green: 0.635, blue: 0.710)).lineLimit(1)
+                    Text(address).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(colors.text).textSelection(.enabled)
                         .contextMenu { Button(L("Скопировать IP-адрес")) { copy(address) } }
-                    Text(status).font(.custom("Verdana-Bold", size: 12)).lineLimit(1)
+                    Text(status).font(.custom("Tahoma-Bold", size: 15)).lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9).frame(height: 22)
                         .background(colors.pill, in: Capsule())
@@ -115,16 +122,16 @@ private struct RadminWindowContent: View {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     Text(EngineFailure.classify(error, during: .adapter).text).lineLimit(3).textSelection(.enabled)
                     Spacer(minLength: 0)
-                    Button(L("Повторить")) { model.retryInterface() }
-                }.font(.system(size: 10)).padding(10)
+                    Button(L("Повторить")) { model.retryInterface() }.buttonStyle(RadminActionButton(dark: colors.dark, dialog: true))
+                }.font(RadminFont.text(12)).padding(10)
             } else if model.active && model.snapshot?.interfaceReady != true {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.mini)
-                    Text(model.snapshot == nil ? model.connectionDetail : L("Подтвердите настройку адаптера в macOS")).lineLimit(2)
+                    Text(model.snapshot == nil ? model.connectionDetail : L("Ожидание ответа от сетевого адаптера")).lineLimit(2)
                     Spacer(minLength: 0)
-                }.font(.system(size: 10)).foregroundStyle(.secondary).padding(10)
+                }.font(RadminFont.text(12)).foregroundStyle(.secondary).padding(10)
             } else if model.phase == "error" {
-                Text(model.connectionDetail).font(.system(size: 11)).foregroundStyle(.red).textSelection(.enabled).padding(10)
+                Text(model.connectionDetail).font(RadminFont.text(13)).foregroundStyle(.red).textSelection(.enabled).padding(10)
             }
 
             ScrollView {
@@ -142,39 +149,22 @@ private struct RadminWindowContent: View {
                                 .frame(maxWidth: .infinity).padding(.top, 42)
                         } else if model.active {
                             Text(L("Ожидаем подключение…"))
-                                .font(.custom("Verdana", size: 12)).foregroundStyle(.secondary)
+                                .font(.custom("Tahoma", size: 13)).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 60)
                         }
                     }
                 }.padding(.horizontal, 10).padding(.bottom, 10)
             }
             if !model.operationMessage.isEmpty {
-                Text(model.operationMessage).lineLimit(2).help(model.operationMessage).font(.system(size: 10)).foregroundStyle(.secondary)
+                Text(model.operationMessage).lineLimit(2).help(model.operationMessage).font(RadminFont.text(12)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 11).padding(.trailing, 20).padding(.bottom, 7)
             }
         }.background(colors.background).overlay(alignment: .bottomTrailing) { ResizeGrip() }
             .ignoresSafeArea(.container, edges: .top).navigationTitle("RadminVPN")
             .sheet(isPresented: $model.showJoinNetwork) { RadminNetworkSheet(model: model, creating: false) }
             .sheet(isPresented: $model.showCreateNetwork) { RadminNetworkSheet(model: model, creating: true) }
-            .sheet(isPresented: $model.showBridgeSetup) {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(L("Однократная настройка адаптера")).font(.headline)
-                    Text(L("Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера."))
-                    Text(L("Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе."))
-                        .font(.caption).foregroundStyle(.secondary)
-                    if !model.bridgeInstallMessage.isEmpty { Text(model.bridgeInstallMessage).font(.caption).textSelection(.enabled) }
-                    HStack {
-                        Button(L("Позже")) { model.showBridgeSetup = false }.disabled(model.bridgeInstallPending)
-                        Spacer()
-                        if model.bridgeInstallPending { ProgressView().controlSize(.small) }
-                        Button(L("Установить и подключить")) { model.installBridgeService(connectAfter: true) }
-                            .buttonStyle(.borderedProminent).disabled(model.bridgeInstallPending)
-                    }
-                }.fixedSize(horizontal: false, vertical: true).padding(16).frame(width: 292).interactiveDismissDisabled(model.bridgeInstallPending)
-            }
-            .confirmationDialog(L("Выйти из сети «%@»?", leaving?.name ?? ""), isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }), titleVisibility: .visible) {
-                if let network = leaving { Button(L("Выйти из сети"), role: .destructive) { model.leave(network); leaving = nil } }
-            } message: { Text(L("Для повторного входа в закрытую сеть понадобится её пароль.")) }
+            .sheet(isPresented: $model.showBridgeSetup) { RadminBridgeDialog(model: model) }
+            .sheet(item: $model.departure) { RadminDepartureDialog(model: model, departure: $0) }
     }
     private func networkCard(_ network: EngineNetwork, snapshot: EngineSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -182,16 +172,16 @@ private struct RadminWindowContent: View {
                 if !collapsed.insert(network.id).inserted { collapsed.remove(network.id) }
             } label: {
                 HStack(spacing: 7) {
-                    Image(systemName: collapsed.contains(network.id) ? "chevron.right" : "chevron.down").font(.system(size: 8, weight: .bold)).frame(width: 8)
-                    Text(network.name).font(.system(size: 12, weight: .bold)).lineLimit(1)
+                    Image(systemName: collapsed.contains(network.id) ? "arrowtriangle.right.fill" : "arrowtriangle.down.fill").font(.system(size: 8)).frame(width: 10)
+                    Text(network.name).font(RadminFont.bold(15)).lineLimit(1)
                     Spacer(minLength: 0)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain).padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 3)
                 .accessibilityLabel(collapsed.contains(network.id) ? L("Развернуть сеть %@", network.name) : L("Свернуть сеть %@", network.name))
-                .contextMenu { Button(L("Выйти из сети…")) { leaving = network }.disabled(model.operationPending) }
+                .contextMenu { Button(L("Выйти из сети…")) { model.requestDeparture(from: network) }.disabled(model.operationPending) }
             if !collapsed.contains(network.id) {
                 let peers = snapshot.sortedPeers.filter { $0.peer.networkIds.contains(network.id) }
-                if peers.isEmpty { Text(L("Нет других участников")).font(.system(size: 10)).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 3) }
+                if peers.isEmpty { Text(L("Нет других участников")).font(RadminFont.text(13)).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 3) }
                 ForEach(peers) { peer in
                     Button {
                         selection = PeerRowSelection(network: network.id, peer: peer.id)
@@ -201,14 +191,14 @@ private struct RadminWindowContent: View {
                         Text(peer.peer.name).lineLimit(1)
                         Spacer(minLength: 3)
                         Text(peer.peer.vip).monospacedDigit().fixedSize()
-                    }.font(.system(size: 10)).padding(.horizontal, 7).frame(height: 22)
+                    }.font(RadminFont.text(13)).foregroundStyle(colors.text).padding(.horizontal, 7).frame(height: 26)
                         .background(selection == PeerRowSelection(network: network.id, peer: peer.id) ? colors.selected : .clear, in: Capsule())
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { model.ping(peer) })
                         .contextMenu {
                             Text(transport(peer))
-                            Button(L("Проверить связь")) { model.ping(peer) }.disabled(peer.status != "Connected")
+                            Button("Ping") { model.ping(peer) }.disabled(peer.status != "Connected")
                             Button(L("Скопировать IP-адрес")) { copy(peer.peer.vip) }
                         }.help("\(transport(peer)) · \(qualityDescription(peer))")
                         .accessibilityElement(children: .combine)
@@ -237,7 +227,7 @@ private struct RadminWindowContent: View {
     }
     private var connectionDetails: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: "RadminVPN").font(.headline)
+            Text(verbatim: "RadminVPN").font(RadminFont.bold(15))
             LabeledContent(L("Адрес"), value: address)
             LabeledContent(L("Адаптер"), value: model.snapshot?.interfaceReady == true ? L("Подключён") : L("Не подключён"))
             LabeledContent(L("Отправлено"), value: ByteCountFormatter.string(fromByteCount: Int64(clamping: model.snapshot?.traffic.sentBytes ?? 0), countStyle: .binary) + " · " + rate(model.uploadRate))
@@ -251,11 +241,11 @@ private struct RadminWindowContent: View {
             if !model.technicalError.isEmpty {
                 Divider()
                 Text(L("Технические сведения")).fontWeight(.semibold)
-                Text(verbatim: model.technicalError).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(6).textSelection(.enabled)
+                Text(verbatim: model.technicalError).font(RadminFont.text(12)).foregroundStyle(.secondary).lineLimit(6).textSelection(.enabled)
             }
             Divider()
-            Text(L("Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(.system(size: 10)).foregroundStyle(.secondary)
-        }.font(.system(size: 11))
+            Text(L("Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(RadminFont.text(12)).foregroundStyle(.secondary)
+        }.font(RadminFont.text(13))
     }
     private func power() { if model.active { model.disconnect() } else { model.connect() } }
     private func copy(_ text: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
@@ -268,7 +258,7 @@ private struct RadminWindowContent: View {
         switch peer.transport {
         case "DirectTcp": return L("Прямое соединение · TCP")
         case "DirectUdp": return L("Прямое соединение · UDP")
-        case "Relay": return L("Через сервер")
+        case "Relay": return "Relay/TCP"
         default:
             switch peer.status {
             case "Offline": return L("Не в сети")
@@ -277,56 +267,5 @@ private struct RadminWindowContent: View {
             default: return L("В сети")
             }
         }
-    }
-}
-
-struct RadminNetworkSheet: View {
-    @ObservedObject var model: RuntimeModel
-    let creating: Bool
-    @Environment(\.dismiss) private var dismiss
-    @State private var password = ""
-    @State private var confirmation = ""
-    private var valid: Bool {
-        !model.networkName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        (!(creating || model.privateNetwork) || (password.utf16.count >= 6 && password.utf16.count <= 256)) &&
-        (!creating || password == confirmation)
-    }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 17) {
-            Text(creating ? L("Создать сеть") : L("Присоединиться к сети")).font(.system(size: 16, weight: .semibold))
-            if !creating {
-                Picker(L("Тип сети"), selection: $model.privateNetwork) {
-                    Text(L("Частная сеть")).tag(true)
-                    Text(L("Игровая сеть")).tag(false)
-                }.pickerStyle(.segmented).labelsHidden()
-            }
-            Form {
-                TextField(L("Имя сети:"), text: $model.networkName)
-                if creating || model.privateNetwork {
-                    SecureField(L("Пароль:"), text: $password)
-                    if creating { SecureField(L("Повторите пароль:"), text: $confirmation) }
-                }
-            }.formStyle(.columns).disabled(model.operationPending)
-            if !creating && !model.privateNetwork {
-                Text(L("Введите точное название публичной игровой сети Radmin. Пароль для неё не требуется.")).font(.system(size: 11)).foregroundStyle(.secondary)
-            }
-            if creating || model.privateNetwork {
-                Text(creating && !confirmation.isEmpty && password != confirmation ? L("Пароли не совпадают.") : L("Пароль: от 6 до 256 символов."))
-                    .font(.system(size: 10)).foregroundStyle(.secondary)
-            }
-            if !model.operationMessage.isEmpty { Text(model.operationMessage).font(.system(size: 11)).foregroundStyle(.secondary).textSelection(.enabled) }
-            HStack {
-                if model.operationPending { ProgressView().controlSize(.small) }
-                Spacer()
-                Button(L("Отмена")) { dismiss() }.keyboardShortcut(.cancelAction).disabled(model.operationPending)
-                Button(creating ? L("Создать") : L("Подключиться")) {
-                    if creating { model.createNetwork(name: model.networkName, password: password) }
-                    else { model.networkPassword = password; model.join() }
-                    password = ""; confirmation = ""
-                }.keyboardShortcut(.defaultAction).disabled(!valid || model.operationPending)
-            }
-        }.fixedSize(horizontal: false, vertical: true).padding(16).frame(width: 292).tint(RadminColors.teal)
-            .onAppear { model.operationMessage = "" }
-            .onDisappear { password = ""; confirmation = ""; model.networkPassword = "" }
     }
 }

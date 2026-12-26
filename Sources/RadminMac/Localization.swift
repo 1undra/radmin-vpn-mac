@@ -28,6 +28,7 @@ func localizedEngineMessage(_ message: String) -> String {
     }
     if message.hasSuffix(" peer retries queued with adaptive recovery.") { return L("Повторное соединение с участниками запущено.") }
     if message == "Left network" { return L("Вы вышли из сети") }
+    if message == "Deleted network" { return L("Сеть удалена") }
     return message
 }
 
@@ -39,12 +40,12 @@ extension EngineFailure {
         case .createRefused: return L("Не удалось создать сеть. Проверьте имя и пароль и повторите попытку.")
         case .joinRefused: return L("Вход в сеть отклонён. Проверьте имя сети и пароль.")
         case .leaveRefused: return L("Не удалось выйти из сети. Повторите попытку позже.")
-        case .lastAdministrator: return L("Вы последний администратор этой сети. Сначала назначьте другого администратора.")
+        case .lastAdministrator: return L("Вы последний администратор. При выходе сеть будет удалена для всех участников.")
         case .operationRefused: return L("Сервер отклонил операцию с сетью.")
         case .wrongPassword: return L("Неверный пароль сети.")
         case .passwordLength: return L("Пароль: от 6 до 256 символов.")
         case .invalidNetworkInput: return L("Недопустимое имя сети или пароль. Сократите их или уберите специальные символы.")
-        case .invalidDeviceName: return L("Недопустимое имя устройства. Измените его в настройках.")
+        case .invalidDeviceName: return L("Недопустимое имя устройства. Проверьте имя этого Mac.")
         case .busyQueue: return L("Слишком много команд в очереди. Повторите чуть позже.")
         case .noAnswer: return L("Сервер не ответил вовремя. Повторите попытку.")
         case .serverUnreachable: return L("Сервер Radmin недоступен. Проверьте подключение к Интернету.")
