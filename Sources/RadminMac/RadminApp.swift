@@ -4,25 +4,32 @@ import RadminCore
 
 private let panel = Color(red: 0.085, green: 0.11, blue: 0.15)
 
+/// Closing the window quits, as in the Windows client's close button.
+private final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
 @main
 struct RadminApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = RuntimeModel()
     var body: some Scene {
         WindowGroup {
-            RadminWindow(model: model).frame(minWidth: 340, minHeight: 420)
-        }.defaultSize(width: 360, height: 500)
-        Settings { RadminPreferences(model: model) }
+            RadminWindow(model: model).frame(minWidth: 300, minHeight: 400)
+                .environment(\.layoutDirection, interfaceLayoutDirection)
+        }.windowStyle(.hiddenTitleBar).defaultSize(width: 308, height: 434)
+        Settings { RadminPreferences(model: model).environment(\.layoutDirection, interfaceLayoutDirection) }
         .commands {
             CommandGroup(replacing: .newItem) {}
-            CommandMenu("Система") {
-                Button(model.active ? "Отключить" : "Подключить") { if model.active { model.disconnect() } else { model.connect() } }
+            CommandMenu(L("Система")) {
+                Button(model.active ? L("Отключить") : L("Подключить")) { if model.active { model.disconnect() } else { model.connect() } }
                 Divider()
-                SettingsLink { Text("Настройки…") }
+                SettingsLink { Text(L("Настройки…")) }
             }
-            CommandMenu("Сеть") {
-                Button("Создать сеть…") { model.showCreateNetwork = true }.keyboardShortcut("n").disabled(!model.serverConnected)
-                Button("Присоединиться к сети…") { model.showJoinNetwork = true }.keyboardShortcut("j").disabled(!model.serverConnected)
-                Button("Повторить соединения") { model.retryPeers() }.disabled(!model.serverConnected)
+            CommandMenu(L("Сеть")) {
+                Button(L("Создать сеть…")) { model.showCreateNetwork = true }.keyboardShortcut("n").disabled(!model.serverConnected)
+                Button(L("Присоединиться к сети…")) { model.showJoinNetwork = true }.keyboardShortcut("j").disabled(!model.serverConnected)
+                Button(L("Повторить соединения")) { model.retryPeers() }.disabled(!model.serverConnected)
             }
         }
     }

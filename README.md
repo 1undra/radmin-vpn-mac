@@ -30,12 +30,14 @@ CrossOver, Rosetta, Windows services, or proprietary DLLs are required.
 2. Launch the app and press the power button. Approve the initial adapter-service
    installation in the macOS system dialog. Keychain may separately request access
    to the saved device, particularly when upgrading an older development build.
-3. Choose **Сеть → Присоединиться к сети…** and enter the same network name and
+3. Choose **Network → Join Network…** and enter the same network name and
    password used by the Windows participants.
 4. Wait for the peer to connect. Its `26.x.x.x` address can then be used by games
    and other IPv4 applications.
 
-The current interface is in Russian. Repeated joins do not require the network
+The interface follows the Mac's language and covers every macOS interface
+language; English is used for anything else. Most translations have not yet been
+reviewed by native speakers. Repeated joins do not require the network
 password once server membership has been saved. Administrator authorization and
 Keychain authorization are separate macOS permissions.
 

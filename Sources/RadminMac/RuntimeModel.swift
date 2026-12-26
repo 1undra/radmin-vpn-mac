@@ -7,8 +7,10 @@ import RadminCore
 @MainActor
 final class RuntimeModel: ObservableObject {
     @Published var phase = "stopped"
-    @Published var connectionDetail = "Отключено"
+    @Published var connectionDetail = L("Отключено")
     @Published var snapshot: EngineSnapshot?
+    /// This device's address stays visible while disconnected.
+    @Published private(set) var lastAddress = UserDefaults.standard.string(forKey: "lastAddress")
     @Published var deviceName = Host.current().localizedName ?? "MacBook"
     @Published var networkName = ""
     @Published var networkPassword = ""
@@ -75,19 +77,19 @@ final class RuntimeModel: ObservableObject {
             onlineSince = nil
             peerQuality = [:]; pingRequests = [:]
             operationMessage = ""; phase = "connecting"
-            connectionDetail = "Подключение к Radmin…"
+            connectionDetail = L("Подключение к Radmin…")
             try send(["command": "connect", "name": deviceName, "force_relay": forceRelay])
         } catch { phase = "error"; connectionDetail = error.localizedDescription; scheduleReconnect() }
     }
     func disconnect() {
         connectionDesired = false; reconnectTask?.cancel(); reconnectTask = nil
         if input == nil {
-            phase = "stopped"; connectionDetail = "Отключено"
+            phase = "stopped"; connectionDetail = L("Отключено")
             snapshot = nil; peerQuality = [:]; pingRequests = [:]
             lastTraffic = nil; uploadRate = 0; downloadRate = 0
             return
         }
-        phase = "stopping"; connectionDetail = "Отключение…"
+        phase = "stopping"; connectionDetail = L("Отключение…")
         do { try send(["command": "disconnect"]) }
         catch { phase = "error"; connectionDetail = error.localizedDescription }
     }
@@ -96,7 +98,7 @@ final class RuntimeModel: ObservableObject {
               let delay = ReconnectPolicy.delay(attempt: retryAttempt, knownIdentity: knownIdentity, error: connectionDetail) else { return }
         retryAttempt += 1
         phase = "reconnecting"
-        connectionDetail = "Связь потеряна. Повторное подключение через \(Int(delay)) с…"
+        connectionDetail = L("Связь потеряна. Повторное подключение через %d с…", Int(delay))
         reconnectTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(delay)) } catch { return }
             guard let self, self.connectionDesired else { return }
@@ -110,7 +112,7 @@ final class RuntimeModel: ObservableObject {
         if privateNetwork { request["password"] = networkPassword }
         do {
             networkOperation = try send(request)
-            operationPending = true; operationMessage = "Вход в сеть…"
+            operationPending = true; operationMessage = L("Вход в сеть…")
             networkPassword = ""
         } catch { operationMessage = error.localizedDescription }
     }
@@ -118,14 +120,14 @@ final class RuntimeModel: ObservableObject {
         guard !operationPending else { return }
         do {
             networkOperation = try send(["command": "create", "name": name, "password": password])
-            operationPending = true; operationMessage = "Создание сети…"
+            operationPending = true; operationMessage = L("Создание сети…")
         } catch { operationMessage = error.localizedDescription }
     }
     func leave(_ network: EngineNetwork) {
         guard !operationPending else { return }
         do {
             networkOperation = try send(["command": "leave", "name": network.name])
-            operationPending = true; operationMessage = "Выход из сети…"
+            operationPending = true; operationMessage = L("Выход из сети…")
         } catch { operationMessage = error.localizedDescription }
     }
     func ping(_ peer: EnginePeerView) {
@@ -134,7 +136,7 @@ final class RuntimeModel: ObservableObject {
             let id = try send(["command": "ping", "peer": peer.peer.rid])
             pingRequests[id] = (peer.id, false)
             probeSchedule.sent(to: peer.id, at: ProcessInfo.processInfo.systemUptime)
-            operationMessage = "Проверка \(peer.peer.vip)…"
+            operationMessage = L("Проверка %@…", peer.peer.vip)
         }
         catch { operationMessage = error.localizedDescription }
     }
@@ -154,7 +156,7 @@ final class RuntimeModel: ObservableObject {
     func installBridgeService(connectAfter: Bool = false) {
         guard !active, !bridgeInstallPending else { return }
         bridgeInstallPending = true
-        bridgeInstallMessage = "Подтвердите однократную установку службы адаптера в системном окне."
+        bridgeInstallMessage = L("Подтвердите однократную установку службы адаптера в системном окне.")
         Task {
             defer { bridgeInstallPending = false }
             do {
@@ -200,7 +202,7 @@ final class RuntimeModel: ObservableObject {
                 self.peerQuality = [:]; self.pingRequests = [:]
                 if self.phase != "error" {
                     self.phase = status == 0 ? "stopped" : "error"
-                    self.connectionDetail = status == 0 ? "Отключено" : "Движок завершился (код \(status))"
+                    self.connectionDetail = status == 0 ? L("Отключено") : L("Движок завершился (код %d)", Int(status))
                 }
                 self.scheduleReconnect()
             }
@@ -221,7 +223,7 @@ final class RuntimeModel: ObservableObject {
     private func consume(_ data: Data) {
         incoming.append(data)
         guard incoming.count <= 4 * 1024 * 1024 else {
-            phase = "error"; connectionDetail = "Превышен размер ответа движка"; process?.terminate(); return
+            phase = "error"; connectionDetail = L("Превышен размер ответа движка"); process?.terminate(); return
         }
         while let newline = incoming.firstIndex(of: 10) {
             let line = incoming.prefix(upTo: newline)
@@ -233,9 +235,13 @@ final class RuntimeModel: ObservableObject {
             case "device":
                 knownIdentity = true
                 if let name = event["name"] as? String { deviceName = name }
+                if let address = event["vip"] as? String, address != lastAddress {
+                    lastAddress = address
+                    UserDefaults.standard.set(address, forKey: "lastAddress")
+                }
             case "phase":
                 phase = event["phase"] as? String ?? "error"
-                connectionDetail = event["detail"] as? String ?? ""
+                connectionDetail = L(event["detail"] as? String ?? "")
                 if ["stopped", "error"].contains(phase) {
                     snapshot = nil; operationPending = false; lastTraffic = nil
                     uploadRate = 0; downloadRate = 0
@@ -264,7 +270,7 @@ final class RuntimeModel: ObservableObject {
                     if phase != "stopping" { phase = "online" }
                     if onlineSince == nil { onlineSince = now }
                     if now - (onlineSince ?? now) >= 30 { retryAttempt = 0 }
-                    connectionDetail = state.interfaceReady ? "Подключено к Radmin" : "Сервер подключён · ожидание адаптера"
+                    connectionDetail = state.interfaceReady ? L("Подключено к Radmin") : L("Сервер подключён · ожидание адаптера")
                     if !changed.isEmpty { refreshLinkQuality() }
                 }
             case "result":
@@ -272,11 +278,11 @@ final class RuntimeModel: ObservableObject {
                     operationPending = false; networkOperation = nil
                     if event["error"] as? Bool == false { showJoinNetwork = false; showCreateNetwork = false }
                 }
-                operationMessage = event["message"] as? String ?? ""
+                operationMessage = localizedEngineMessage(event["message"] as? String ?? "")
             case "reply":
                 if event["ok"] as? Bool == false {
                     if let id = (event["id"] as? NSNumber)?.uint64Value, let ping = pingRequests.removeValue(forKey: id), ping.automatic { break }
-                    let error = event["error"] as? String ?? "Ошибка команды"
+                    let error = event["error"] as? String ?? L("Ошибка команды")
                     operationMessage = error
                     if (event["id"] as? NSNumber)?.uint64Value == networkOperation { operationPending = false; networkOperation = nil }
                 }
@@ -287,9 +293,9 @@ final class RuntimeModel: ObservableObject {
                       request.peer == peer, snapshot?.peers[String(peer)]?.status == "Connected" else { break }
                 peerQuality[peer] = PeerLinkQuality(rttMilliseconds: event["rtt_ms"] as? Double, measuredAt: ProcessInfo.processInfo.systemUptime)
                 if request.automatic { break }
-                if let error = event["error"] as? String { operationMessage = error }
-                else if let rtt = event["rtt_ms"] as? Double { operationMessage = String(format: "Защищённый канал отвечает: %.1f мс", rtt) }
-            case "operation": operationMessage = event["message"] as? String ?? ""
+                if let error = event["error"] as? String { operationMessage = localizedEngineMessage(error) }
+                else if let rtt = event["rtt_ms"] as? Double { operationMessage = L("Защищённый канал отвечает: %.1f мс", rtt) }
+            case "operation": operationMessage = localizedEngineMessage(event["message"] as? String ?? "")
             default: break
             }
         }

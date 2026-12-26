@@ -29,6 +29,8 @@ jobs:
         run: test -d "$TMPDIR"
       - name: Check public source
         run: python3 scripts/check-public-source.py
+      - name: Check translations
+        run: python3 scripts/check-localizations.py
       - name: Swift tests
         run: swift test
       - name: Native frontend tests

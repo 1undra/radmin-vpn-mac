@@ -17,6 +17,9 @@ cp native/target/release/radmin-mac-engine "$APP/Contents/MacOS/"
 cp native/target/release/radmin-identity-helper "$APP/Contents/MacOS/"
 # Remove object/debug paths before signing the distributed Swift executables.
 /usr/bin/strip -S "$APP/Contents/MacOS/RadminVPN" "$APP/Contents/MacOS/radmin-bridge"
+python3 scripts/check-localizations.py
+cp -R packaging/Localizations/*.lproj "$APP/Contents/Resources/"
+cp packaging/Assets/*.png "$APP/Contents/Resources/"
 cp LICENSE NOTICE README.md "$APP/Contents/Resources/"
 cp vendor/openrad/LICENSE "$APP/Contents/Resources/OpenRad-LICENSE"
 cp vendor/openrad/UPSTREAM.json "$APP/Contents/Resources/OpenRad-UPSTREAM.json"

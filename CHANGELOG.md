@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Interface translations for all macOS interface languages, selected automatically.
+
 ## 0.3.3 — 2026-10-28
 
 First public macOS community release.
