@@ -26,7 +26,7 @@ CrossOver, Rosetta, Windows services, or proprietary DLLs are required.
 ## Install and connect
 
 1. Download a DMG from [Releases](https://github.com/islamyus/radmin-vpn-mac/releases),
-   open it, and copy **Radmin VPN.app** to **Applications**.
+   open it, and copy **RadminVPN.app** to **Applications**.
 2. Launch the app and press the power button. Approve the initial adapter-service
    installation in the macOS system dialog. Keychain may separately request access
    to the saved device, particularly when upgrading an older development build.

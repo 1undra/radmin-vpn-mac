@@ -4,6 +4,7 @@
 "Сеть %@ создана" = "Đã tạo mạng %@";
 "Запрос на вход в сеть %@ отправлен; ожидается одобрение администратора" = "Đã gửi yêu cầu tham gia %@; đang chờ quản trị viên phê duyệt";
 "Вход в сеть отклонён. Проверьте имя сети и пароль." = "Yêu cầu tham gia mạng bị từ chối. Hãy kiểm tra tên mạng và mật khẩu.";
+"Это имя сети уже занято. Выберите другое." = "Tên mạng này đã được sử dụng. Hãy chọn tên khác.";
 "Сервер отклонил операцию с сетью." = "Máy chủ đã từ chối thao tác mạng.";
 "Повторное соединение с участниками запущено." = "Đang kết nối lại với các thành viên.";
 "Вы вышли из сети" = "Bạn đã rời khỏi mạng";
@@ -35,7 +36,6 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Chỉ cần quản trị viên phê duyệt một lần khi cài đặt. Các kết nối sau đó sử dụng dịch vụ hệ thống.";
 "Язык интерфейса: русский" = "Ngôn ngữ giao diện: Tiếng Việt (theo ngôn ngữ của máy Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Phiên bản này không hỗ trợ máy chủ proxy và cập nhật tự động.";
-"Radmin VPN для macOS" = "Radmin VPN · macOS";
 "Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Ứng dụng tương thích độc lập. Không liên kết với Famatech. Kết nối nguyên bản không cần Wine hoặc thành phần Windows.";
 "Исходный движок OpenRad" = "Công cụ OpenRad gốc";

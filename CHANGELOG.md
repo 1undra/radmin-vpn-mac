@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Creating a network whose name is already taken now says so.
+- The application is now simply named RadminVPN, and builds to `dist/RadminVPN.app`.
 - Interface translations for all macOS interface languages, selected automatically.
 
 ## 0.3.3 — 2026-10-28

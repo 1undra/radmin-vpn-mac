@@ -113,7 +113,7 @@ private struct RadminWindowContent: View {
             if let error = model.snapshot?.interfaceError {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text(localizedEngineMessage(error)).lineLimit(3).textSelection(.enabled)
+                    Text(EngineFailure.classify(error, during: .adapter).text).lineLimit(3).textSelection(.enabled)
                     Spacer(minLength: 0)
                     Button(L("Повторить")) { model.retryInterface() }
                 }.font(.system(size: 10)).padding(10)
@@ -153,7 +153,7 @@ private struct RadminWindowContent: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 11).padding(.trailing, 20).padding(.bottom, 7)
             }
         }.background(colors.background).overlay(alignment: .bottomTrailing) { ResizeGrip() }
-            .ignoresSafeArea(.container, edges: .top).navigationTitle("Radmin VPN")
+            .ignoresSafeArea(.container, edges: .top).navigationTitle("RadminVPN")
             .sheet(isPresented: $model.showJoinNetwork) { RadminNetworkSheet(model: model, creating: false) }
             .sheet(isPresented: $model.showCreateNetwork) { RadminNetworkSheet(model: model, creating: true) }
             .sheet(isPresented: $model.showBridgeSetup) {
@@ -237,7 +237,7 @@ private struct RadminWindowContent: View {
     }
     private var connectionDetails: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(L("Radmin VPN для macOS")).font(.headline)
+            Text(verbatim: "RadminVPN").font(.headline)
             LabeledContent(L("Адрес"), value: address)
             LabeledContent(L("Адаптер"), value: model.snapshot?.interfaceReady == true ? L("Подключён") : L("Не подключён"))
             LabeledContent(L("Отправлено"), value: ByteCountFormatter.string(fromByteCount: Int64(clamping: model.snapshot?.traffic.sentBytes ?? 0), countStyle: .binary) + " · " + rate(model.uploadRate))
@@ -247,6 +247,11 @@ private struct RadminWindowContent: View {
                 LabeledContent(L("Ожиданий окна UDP"), value: String(traffic.congestionWaits ?? 0))
                 LabeledContent(L("Потери: вход / адаптер"), value: "\(traffic.receiveQueueDropped ?? 0) / \(traffic.interfaceDropped ?? 0)")
                 LabeledContent(L("Потери: очередь / пересылка"), value: "\(traffic.forwardQueueDropped ?? 0) / \(traffic.forwardingDropped ?? 0)")
+            }
+            if !model.technicalError.isEmpty {
+                Divider()
+                Text(L("Технические сведения")).fontWeight(.semibold)
+                Text(verbatim: model.technicalError).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(6).textSelection(.enabled)
             }
             Divider()
             Text(L("Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(.system(size: 10)).foregroundStyle(.secondary)

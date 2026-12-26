@@ -38,6 +38,11 @@ final class RuntimeModel: ObservableObject {
     private var sequence: UInt64 = 0
     private var generation = UUID()
     private var networkOperation: UInt64?
+    private var networkActivity = EngineFailure.Activity.other
+    /// Untranslated text of the latest failure, kept for diagnosis.
+    @Published private(set) var technicalError = ""
+    /// Untranslated reason of the latest connection failure, read by ReconnectPolicy.
+    private var connectionFailure = ""
     private var connectionDesired = false
     private var knownIdentity = false
     private var retryAttempt = 0
@@ -79,7 +84,7 @@ final class RuntimeModel: ObservableObject {
             operationMessage = ""; phase = "connecting"
             connectionDetail = L("Подключение к Radmin…")
             try send(["command": "connect", "name": deviceName, "force_relay": forceRelay])
-        } catch { phase = "error"; connectionDetail = error.localizedDescription; scheduleReconnect() }
+        } catch { failConnection(error); scheduleReconnect() }
     }
     func disconnect() {
         connectionDesired = false; reconnectTask?.cancel(); reconnectTask = nil
@@ -91,11 +96,29 @@ final class RuntimeModel: ObservableObject {
         }
         phase = "stopping"; connectionDetail = L("Отключение…")
         do { try send(["command": "disconnect"]) }
-        catch { phase = "error"; connectionDetail = error.localizedDescription }
+        catch { failConnection(error) }
+    }
+    /// Remembers the technical text and returns what the interface shows.
+    private func explain(_ message: String, during activity: EngineFailure.Activity) -> String {
+        technicalError = message
+        return EngineFailure.classify(message, during: activity).text
+    }
+    private func explain(_ error: any Error, during activity: EngineFailure.Activity) -> String {
+        guard let code = (error as? CocoaError)?.code else { return explain(error.localizedDescription, during: activity) }
+        technicalError = error.localizedDescription
+        switch code {
+        case .fileNoSuchFile, .fileReadNoSuchFile, .fileReadCorruptFile: return EngineFailure.damagedApplication.text
+        case .fileWriteInvalidFileName: return EngineFailure.invalidNetworkInput.text
+        default: return EngineFailure.engineStopped.text
+        }
+    }
+    private func failConnection(_ error: any Error) {
+        phase = "error"; connectionFailure = error.localizedDescription
+        connectionDetail = explain(error, during: .connection)
     }
     private func scheduleReconnect() {
         guard connectionDesired, reconnectTask == nil,
-              let delay = ReconnectPolicy.delay(attempt: retryAttempt, knownIdentity: knownIdentity, error: connectionDetail) else { return }
+              let delay = ReconnectPolicy.delay(attempt: retryAttempt, knownIdentity: knownIdentity, error: connectionFailure) else { return }
         retryAttempt += 1
         phase = "reconnecting"
         connectionDetail = L("Связь потеряна. Повторное подключение через %d с…", Int(delay))
@@ -111,24 +134,24 @@ final class RuntimeModel: ObservableObject {
         var request: [String: Any] = ["command": "join", "name": networkName]
         if privateNetwork { request["password"] = networkPassword }
         do {
-            networkOperation = try send(request)
+            networkOperation = try send(request); networkActivity = .join
             operationPending = true; operationMessage = L("Вход в сеть…")
             networkPassword = ""
-        } catch { operationMessage = error.localizedDescription }
+        } catch { operationMessage = explain(error, during: .join) }
     }
     func createNetwork(name: String, password: String) {
         guard !operationPending else { return }
         do {
-            networkOperation = try send(["command": "create", "name": name, "password": password])
+            networkOperation = try send(["command": "create", "name": name, "password": password]); networkActivity = .create
             operationPending = true; operationMessage = L("Создание сети…")
-        } catch { operationMessage = error.localizedDescription }
+        } catch { operationMessage = explain(error, during: .create) }
     }
     func leave(_ network: EngineNetwork) {
         guard !operationPending else { return }
         do {
-            networkOperation = try send(["command": "leave", "name": network.name])
+            networkOperation = try send(["command": "leave", "name": network.name]); networkActivity = .leave
             operationPending = true; operationMessage = L("Выход из сети…")
-        } catch { operationMessage = error.localizedDescription }
+        } catch { operationMessage = explain(error, during: .leave) }
     }
     func ping(_ peer: EnginePeerView) {
         guard peer.status == "Connected", !pingRequests.values.contains(where: { $0.peer == peer.id }) else { return }
@@ -138,7 +161,7 @@ final class RuntimeModel: ObservableObject {
             probeSchedule.sent(to: peer.id, at: ProcessInfo.processInfo.systemUptime)
             operationMessage = L("Проверка %@…", peer.peer.vip)
         }
-        catch { operationMessage = error.localizedDescription }
+        catch { operationMessage = explain(error, during: .ping) }
     }
     func refreshLinkQuality() {
         guard serverConnected, let snapshot else { return }
@@ -152,7 +175,7 @@ final class RuntimeModel: ObservableObject {
             }
         }
     }
-    func retryInterface() { do { try send(["command": "retry_interface"]) } catch { connectionDetail = error.localizedDescription } }
+    func retryInterface() { do { try send(["command": "retry_interface"]) } catch { operationMessage = explain(error, during: .adapter) } }
     func installBridgeService(connectAfter: Bool = false) {
         guard !active, !bridgeInstallPending else { return }
         bridgeInstallPending = true
@@ -164,10 +187,10 @@ final class RuntimeModel: ObservableObject {
                 bridgeServiceInstalled = BridgeServiceInstaller.installed
                 if bridgeServiceInstalled && connectAfter { showBridgeSetup = false; connect() }
             }
-            catch { bridgeInstallMessage = error.localizedDescription }
+            catch { bridgeInstallMessage = explain(error, during: .installation) }
         }
     }
-    func retryPeers() { do { try send(["command": "retry_peers"]) } catch { operationMessage = error.localizedDescription } }
+    func retryPeers() { do { try send(["command": "retry_peers"]) } catch { operationMessage = explain(error, during: .other) } }
 
     private func startEngine() throws {
         if process?.isRunning == true { return }
@@ -202,7 +225,12 @@ final class RuntimeModel: ObservableObject {
                 self.peerQuality = [:]; self.pingRequests = [:]
                 if self.phase != "error" {
                     self.phase = status == 0 ? "stopped" : "error"
-                    self.connectionDetail = status == 0 ? L("Отключено") : L("Движок завершился (код %d)", Int(status))
+                    self.connectionFailure = "engine exited with status \(status)"
+                    if status == 0 { self.connectionDetail = L("Отключено") }
+                    else {
+                        self.technicalError = self.connectionFailure
+                        self.connectionDetail = EngineFailure.engineStopped.text
+                    }
                 }
                 self.scheduleReconnect()
             }
@@ -223,7 +251,8 @@ final class RuntimeModel: ObservableObject {
     private func consume(_ data: Data) {
         incoming.append(data)
         guard incoming.count <= 4 * 1024 * 1024 else {
-            phase = "error"; connectionDetail = L("Превышен размер ответа движка"); process?.terminate(); return
+            phase = "error"; connectionFailure = "engine response exceeds size limit"; technicalError = connectionFailure
+            connectionDetail = EngineFailure.engineStopped.text; process?.terminate(); return
         }
         while let newline = incoming.firstIndex(of: 10) {
             let line = incoming.prefix(upTo: newline)
@@ -241,7 +270,11 @@ final class RuntimeModel: ObservableObject {
                 }
             case "phase":
                 phase = event["phase"] as? String ?? "error"
-                connectionDetail = L(event["detail"] as? String ?? "")
+                let detail = event["detail"] as? String ?? ""
+                if phase == "error" {
+                    connectionFailure = detail
+                    connectionDetail = explain(detail, during: .connection)
+                } else { connectionDetail = L(detail) }
                 if ["stopped", "error"].contains(phase) {
                     snapshot = nil; operationPending = false; lastTraffic = nil
                     uploadRate = 0; downloadRate = 0
@@ -266,6 +299,7 @@ final class RuntimeModel: ObservableObject {
                     pingRequests = pingRequests.filter { connected.contains($0.value.peer) && !changed.contains($0.value.peer) }
                     probeSchedule.retain(connected)
                     for peer in changed { probeSchedule.forget(peer) }
+                    if let error = state.interfaceError, error != snapshot?.interfaceError { technicalError = error }
                     snapshot = state
                     if phase != "stopping" { phase = "online" }
                     if onlineSince == nil { onlineSince = now }
@@ -274,17 +308,21 @@ final class RuntimeModel: ObservableObject {
                     if !changed.isEmpty { refreshLinkQuality() }
                 }
             case "result":
-                if (event["id"] as? NSNumber)?.uint64Value == networkOperation {
+                let message = event["message"] as? String ?? "", failed = event["error"] as? Bool ?? false
+                let current = (event["id"] as? NSNumber)?.uint64Value == networkOperation
+                if current {
                     operationPending = false; networkOperation = nil
-                    if event["error"] as? Bool == false { showJoinNetwork = false; showCreateNetwork = false }
+                    if !failed { showJoinNetwork = false; showCreateNetwork = false }
                 }
-                operationMessage = localizedEngineMessage(event["message"] as? String ?? "")
+                operationMessage = failed ? explain(message, during: current ? networkActivity : .other) : localizedEngineMessage(message)
             case "reply":
                 if event["ok"] as? Bool == false {
-                    if let id = (event["id"] as? NSNumber)?.uint64Value, let ping = pingRequests.removeValue(forKey: id), ping.automatic { break }
-                    let error = event["error"] as? String ?? L("Ошибка команды")
-                    operationMessage = error
-                    if (event["id"] as? NSNumber)?.uint64Value == networkOperation { operationPending = false; networkOperation = nil }
+                    let id = (event["id"] as? NSNumber)?.uint64Value
+                    let ping = id.flatMap { pingRequests.removeValue(forKey: $0) }
+                    if ping?.automatic == true { break }
+                    let current = id != nil && id == networkOperation
+                    operationMessage = explain(event["error"] as? String ?? "", during: current ? networkActivity : ping != nil ? .ping : .other)
+                    if current { operationPending = false; networkOperation = nil }
                 }
             case "ping":
                 let id = (event["id"] as? NSNumber)?.uint64Value
@@ -293,9 +331,11 @@ final class RuntimeModel: ObservableObject {
                       request.peer == peer, snapshot?.peers[String(peer)]?.status == "Connected" else { break }
                 peerQuality[peer] = PeerLinkQuality(rttMilliseconds: event["rtt_ms"] as? Double, measuredAt: ProcessInfo.processInfo.systemUptime)
                 if request.automatic { break }
-                if let error = event["error"] as? String { operationMessage = localizedEngineMessage(error) }
+                if let error = event["error"] as? String { operationMessage = explain(error, during: .ping) }
                 else if let rtt = event["rtt_ms"] as? Double { operationMessage = L("Защищённый канал отвечает: %.1f мс", rtt) }
-            case "operation": operationMessage = localizedEngineMessage(event["message"] as? String ?? "")
+            case "operation":
+                let message = event["message"] as? String ?? ""
+                operationMessage = event["error"] as? Bool == true ? explain(message, during: .other) : localizedEngineMessage(message)
             default: break
             }
         }

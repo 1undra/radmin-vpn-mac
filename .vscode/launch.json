@@ -1,0 +1,64 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Debug RadminVPN",
+            "target": "RadminVPN",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug RadminVPN"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Release RadminVPN",
+            "target": "RadminVPN",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release RadminVPN"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Debug radmin-bridge",
+            "target": "radmin-bridge",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug radmin-bridge"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Release radmin-bridge",
+            "target": "radmin-bridge",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release radmin-bridge"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Debug radmin-research",
+            "target": "radmin-research",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug radmin-research"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:radmin-vpn-mac}",
+            "name": "Release radmin-research",
+            "target": "radmin-research",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release radmin-research"
+        }
+    ]
+}

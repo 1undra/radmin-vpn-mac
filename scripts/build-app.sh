@@ -9,7 +9,9 @@ swift build -c release -Xswiftc -gnone -Xcc -g0 \
     -Xcc "-ffile-prefix-map=$HOME=/build" -Xcc "-ffile-prefix-map=$ROOT=/source"
 BIN="$(swift build -c release --show-bin-path)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-APP="$ROOT/dist/Radmin VPN Native-$STAMP.app"
+# Assemble aside, so a failed build never replaces the last working application.
+APP="$ROOT/build/staging-$STAMP/RadminVPN.app"
+FINAL="$ROOT/dist/RadminVPN.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$ROOT/build/AppIcon-native-$STAMP.iconset"
 cp packaging/Info.plist "$APP/Contents/Info.plist"
 cp "$BIN/RadminVPN" "$BIN/radmin-bridge" "$APP/Contents/MacOS/"
@@ -42,5 +44,13 @@ python3 scripts/check-app.py "$APP"
 if find "$APP" -type f \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.sys' \) | read -r unexpected; then
     print -u2 "Unexpected Windows artifact: $unexpected"; exit 1
 fi
+mkdir -p "$ROOT/dist"
+if [[ -e "$FINAL" ]]; then
+    mkdir -p "$ROOT/build/previous-$STAMP"
+    mv "$FINAL" "$ROOT/build/previous-$STAMP/"
+fi
+mv "$APP" "$FINAL"
+rmdir "${APP:h}"
+APP="$FINAL"
 print -r -- "$APP" >> build/native-app-builds.txt
 print -r -- "Built native app: $APP"

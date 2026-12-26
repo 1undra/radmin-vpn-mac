@@ -4,6 +4,7 @@
 "Сеть %@ создана" = "Red %@ creada";
 "Запрос на вход в сеть %@ отправлен; ожидается одобрение администратора" = "Solicitud de acceso a %@ enviada; pendiente de la aprobación de un administrador";
 "Вход в сеть отклонён. Проверьте имя сети и пароль." = "Acceso a la red rechazado. Comprueba el nombre de la red y la contraseña.";
+"Это имя сети уже занято. Выберите другое." = "Este nombre de red ya está en uso. Elige otro.";
 "Сервер отклонил операцию с сетью." = "El servidor ha rechazado la operación de red.";
 "Повторное соединение с участниками запущено." = "Reconectando con los miembros.";
 "Вы вышли из сети" = "Has salido de la red";
@@ -35,7 +36,6 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Una única autorización de administrador al instalar. Las reconexiones posteriores usan el servicio del sistema.";
 "Язык интерфейса: русский" = "Idioma de la interfaz: español (según el idioma del Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Esta versión no admite servidores proxy ni actualizaciones automáticas.";
-"Radmin VPN для macOS" = "Radmin VPN · macOS";
 "Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Cliente compatible independiente, no afiliado a Famatech. Conexión nativa sin Wine ni componentes de Windows.";
 "Исходный движок OpenRad" = "Motor OpenRad original";

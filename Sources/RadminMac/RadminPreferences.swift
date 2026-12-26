@@ -41,7 +41,7 @@ struct RadminPreferences: View {
                         .font(.system(size: 11)).foregroundStyle(.secondary)
                 default:
                     if let logo = scheme == .dark ? RadminAssets.logo : RadminAssets.banner { Image(nsImage: logo).resizable().interpolation(.high).scaledToFit().frame(height: 64).accessibilityHidden(true) }
-                    Text(L("Radmin VPN для macOS")).font(.headline)
+                    Text(verbatim: "RadminVPN").font(.headline)
                     Text(L("Версия 0.3.3 · SwiftUI · OpenRad 2.0.1"))
                     Text(L("Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов."))
                         .font(.system(size: 12)).foregroundStyle(.secondary)

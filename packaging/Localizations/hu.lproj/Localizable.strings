@@ -4,6 +4,7 @@
 "Сеть %@ создана" = "A(z) %@ hálózat létrejött";
 "Запрос на вход в сеть %@ отправлен; ожидается одобрение администратора" = "Csatlakozási kérés elküldve ide: %@; rendszergazdai jóváhagyásra vár";
 "Вход в сеть отклонён. Проверьте имя сети и пароль." = "A csatlakozás elutasítva. Ellenőrizze a hálózat nevét és a jelszót.";
+"Это имя сети уже занято. Выберите другое." = "Ez a hálózatnév már foglalt. Válasszon másikat.";
 "Сервер отклонил операцию с сетью." = "A szerver elutasította a hálózati műveletet.";
 "Повторное соединение с участниками запущено." = "Újracsatlakozás a tagokhoz.";
 "Вы вышли из сети" = "Kilépett a hálózatból";
@@ -35,7 +36,6 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Egyetlen rendszergazdai jóváhagyás a telepítéskor. A későbbi csatlakozások a rendszerszolgáltatást használják.";
 "Язык интерфейса: русский" = "A felület nyelve: magyar (a Mac nyelve szerint)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Ez a verzió nem támogatja a proxyszervereket és az automatikus frissítést.";
-"Radmin VPN для macOS" = "Radmin VPN · macOS";
 "Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Független, kompatibilis kliens. Nem áll kapcsolatban a Famatech céggel. Natív kapcsolat Wine és Windows-összetevők nélkül.";
 "Исходный движок OpenRad" = "Eredeti OpenRad-motor";
