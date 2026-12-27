@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Une seule autorisation administrateur à l’installation. Les reconnexions utilisent ensuite le service système.";
 "Язык интерфейса: русский" = "Langue de l’interface : français (selon la langue du Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Le serveur proxy et la mise à jour automatique ne sont pas pris en charge dans cette version.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Version 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Version 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Client compatible indépendant, non affilié à Famatech. Connexion native sans Wine ni composants Windows.";
 "Исходный движок OpenRad" = "Moteur OpenRad d’origine";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licences : GPL-3.0 et MIT. Les mentions complètes des dépendances se trouvent dans le dossier Resources de l’application.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Attentes de fenêtre UDP";
 "Потери: вход / адаптер" = "Pertes : entrée / adaptateur";
 "Потери: очередь / пересылка" = "Pertes : file / transfert";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client indépendant · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNon affilié à Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client indépendant · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNon affilié à Famatech.";
 "%.1f МБ/с" = "%.1f Mo/s";
 "%.1f КБ/с" = "%.1f Ko/s";
 "%.0f Б/с" = "%.0f o/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "À quel jeu souhaitez-vous jouer ?";
 "Поиск" = "Rechercher";
 "Ничего не найдено" = "Aucun résultat";
+"Служба адаптера устарела" = "Service de l’adaptateur obsolète";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "L’application a été mise à jour, mais pas le service de l’adaptateur. Mettez-le à jour pour que les corrections prennent effet.";

@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Jedno schválenie správcom pri inštalácii. Ďalšie pripojenia používajú systémovú službu.";
 "Язык интерфейса: русский" = "Jazyk rozhrania: slovenčina (podľa jazyka Macu)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Proxy servery a automatické aktualizácie nie sú v tejto verzii podporované.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Nezávislý kompatibilný klient. Bez väzby na Famatech. Natívne pripojenie bez Wine a súčastí Windows.";
 "Исходный движок OpenRad" = "Pôvodné jadro OpenRad";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licencie: GPL-3.0 a MIT. Úplné informácie o závislostiach sú v priečinku Resources v aplikácii.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Čakania na okno UDP";
 "Потери: вход / адаптер" = "Straty: vstup / adaptér";
 "Потери: очередь / пересылка" = "Straty: front / preposielanie";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Nezávislý klient · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nBez väzby na Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Nezávislý klient · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nBez väzby na Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Akú hru chcete hrať?";
 "Поиск" = "Hľadať";
 "Ничего не найдено" = "Nič sa nenašlo";
+"Служба адаптера устарела" = "Služba adaptéra je zastaraná";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikácia bola aktualizovaná, ale služba adaptéra nie. Aktualizujte ju, aby sa opravy prejavili.";

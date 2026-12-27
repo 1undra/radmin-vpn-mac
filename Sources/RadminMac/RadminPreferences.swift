@@ -30,8 +30,8 @@ struct RadminPreferences: View {
                     Text(model.active ? L("Для изменения способа соединения сначала отключите VPN кнопкой питания.") : L("Relay передаёт трафик через сервер, когда прямое соединение недоступно."))
                         .font(RadminFont.text(13)).foregroundStyle(.secondary)
                     Divider()
-                    Text(model.bridgeServiceInstalled ? L("Служба адаптера установлена") : L("Адаптер без повторного пароля администратора")).font(RadminFont.bold(13))
-                    Button(model.bridgeServiceInstalled ? L("Обновить службу адаптера…") : L("Установить службу один раз…")) { model.installBridgeService() }
+                    Text(model.bridgeService == .missing ? L("Адаптер без повторного пароля администратора") : model.bridgeService == .outdated ? L("Служба адаптера устарела") : L("Служба адаптера установлена")).font(RadminFont.bold(13))
+                    Button(model.bridgeService == .missing ? L("Установить службу один раз…") : L("Обновить службу адаптера…")) { model.installBridgeService() }
                         .buttonStyle(RadminActionButton(dark: scheme == .dark, highlighted: true, dialog: true))
                         .disabled(model.active || model.bridgeInstallPending)
                     Text(model.bridgeInstallMessage.isEmpty ? L("Одно подтверждение администратора при установке. Затем переподключения используют системную службу.") : model.bridgeInstallMessage)
@@ -43,7 +43,7 @@ struct RadminPreferences: View {
                 default:
                     if let logo = scheme == .dark ? RadminAssets.logo : RadminAssets.banner { Image(nsImage: logo).resizable().interpolation(.high).scaledToFit().frame(height: 64).accessibilityHidden(true) }
                     Text(verbatim: "RadminVPN").font(RadminFont.bold(15))
-                    Text(L("Версия 0.3.3 · SwiftUI · OpenRad 2.0.1"))
+                    Text(L("Версия 0.3.4 · SwiftUI · OpenRad 2.0.1"))
                     Text(L("Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов."))
                         .font(RadminFont.text(13)).foregroundStyle(.secondary)
                     Link(L("Исходный движок OpenRad"), destination: URL(string: "https://github.com/gringoestrangeiro/openrad")!)

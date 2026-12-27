@@ -24,7 +24,9 @@ final class RuntimeModel: ObservableObject {
     @Published var uploadRate: Double = 0
     @Published var downloadRate: Double = 0
     @Published var peerQuality: [UInt64: PeerLinkQuality] = [:]
-    @Published var bridgeServiceInstalled = BridgeServiceInstaller.installed
+    @Published var bridgeService = BridgeServiceInstaller.status
+    /// The person chose to keep the previous service until the next launch.
+    private var bridgeUpdatePostponed = false
     @Published var bridgeInstallPending = false
     @Published var bridgeInstallMessage = ""
     @Published var showBridgeSetup = false
@@ -81,8 +83,10 @@ final class RuntimeModel: ObservableObject {
     }
     deinit { linkMonitorTask?.cancel() }
     func connect() {
-        bridgeServiceInstalled = BridgeServiceInstaller.installed
-        guard bridgeServiceInstalled else { showBridgeSetup = true; return }
+        bridgeService = BridgeServiceInstaller.status
+        guard bridgeService == .current || (bridgeService == .outdated && bridgeUpdatePostponed) else {
+            bridgeInstallMessage = ""; showBridgeSetup = true; return
+        }
         connectionDesired = true; retryAttempt = 0
         reconnectTask?.cancel(); reconnectTask = nil
         connectAttempt()
@@ -205,6 +209,12 @@ final class RuntimeModel: ObservableObject {
         }
     }
     func retryInterface() { do { try send(["command": "retry_interface"]) } catch { operationMessage = explain(error, during: .adapter) } }
+    /// An older service still connects, so postponing its update must not block the VPN.
+    func postponeBridgeSetup() {
+        showBridgeSetup = false
+        guard bridgeService == .outdated else { return }
+        bridgeUpdatePostponed = true; connect()
+    }
     func installBridgeService(connectAfter: Bool = false) {
         guard !active, !bridgeInstallPending else { return }
         bridgeInstallPending = true
@@ -213,8 +223,8 @@ final class RuntimeModel: ObservableObject {
             defer { bridgeInstallPending = false }
             do {
                 bridgeInstallMessage = try await BridgeServiceInstaller.install()
-                bridgeServiceInstalled = BridgeServiceInstaller.installed
-                if bridgeServiceInstalled && connectAfter { showBridgeSetup = false; connect() }
+                bridgeService = BridgeServiceInstaller.status
+                if bridgeService == .current && connectAfter { showBridgeSetup = false; connect() }
             }
             catch { bridgeInstallMessage = explain(error, during: .installation) }
         }

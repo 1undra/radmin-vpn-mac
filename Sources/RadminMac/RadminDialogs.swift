@@ -200,15 +200,16 @@ struct RadminBridgeDialog: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         let dark = scheme == .dark
-        RadminDialog(title: L("Однократная настройка адаптера"), closeDisabled: model.bridgeInstallPending, close: { model.showBridgeSetup = false }) {
-            Text(L("Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера.")).fixedSize(horizontal: false, vertical: true)
+        let outdated = model.bridgeService == .outdated
+        RadminDialog(title: outdated ? L("Служба адаптера устарела") : L("Однократная настройка адаптера"), closeDisabled: model.bridgeInstallPending, close: { model.showBridgeSetup = false }) {
+            Text(outdated ? L("Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали.") : L("Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера.")).fixedSize(horizontal: false, vertical: true)
             Text(L("Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе.")).font(RadminFont.text(13)).opacity(0.8).fixedSize(horizontal: false, vertical: true)
             if !model.bridgeInstallMessage.isEmpty { Text(model.bridgeInstallMessage).font(RadminFont.text(13)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
         } buttons: {
             if model.bridgeInstallPending { ProgressView().controlSize(.small) }
             Button(L("Установить и подключить")) { model.installBridgeService(connectAfter: true) }
                 .buttonStyle(RadminActionButton(dark: dark, highlighted: true, dialog: true)).keyboardShortcut(.defaultAction).disabled(model.bridgeInstallPending)
-            Button(L("Позже")) { model.showBridgeSetup = false }.buttonStyle(RadminActionButton(dark: dark, dialog: true))
+            Button(L("Позже")) { model.postponeBridgeSetup() }.buttonStyle(RadminActionButton(dark: dark, dialog: true))
                 .keyboardShortcut(.cancelAction).disabled(model.bridgeInstallPending)
         }.interactiveDismissDisabled(model.bridgeInstallPending)
     }

@@ -6,6 +6,11 @@ import SwiftUI
 enum RadminAssets {
     @MainActor static let logo = Bundle.main.image(forResource: "RadminLogo")
     @MainActor static let banner = Bundle.main.image(forResource: "RadminBanner")
+    @MainActor static let statusIcon: NSImage? = {
+        guard let logo, logo.size.height > 0, let icon = logo.copy() as? NSImage else { return nil }
+        icon.size = NSSize(width: 18 * logo.size.width / logo.size.height, height: 18)
+        return icon
+    }()
 }
 
 /// Aligns the standard macOS close and minimize buttons with the taller

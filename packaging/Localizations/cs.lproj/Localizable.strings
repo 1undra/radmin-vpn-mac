@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Jedno schválení správcem při instalaci. Další připojení používají systémovou službu.";
 "Язык интерфейса: русский" = "Jazyk rozhraní: čeština (podle jazyka Macu)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Proxy servery a automatické aktualizace nejsou v této verzi podporovány.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Nezávislý kompatibilní klient. Bez vazby na Famatech. Nativní připojení bez Wine a součástí Windows.";
 "Исходный движок OpenRad" = "Původní jádro OpenRad";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licence: GPL-3.0 a MIT. Úplné informace o závislostech jsou ve složce Resources v aplikaci.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Čekání na okno UDP";
 "Потери: вход / адаптер" = "Ztráty: vstup / adaptér";
 "Потери: очередь / пересылка" = "Ztráty: fronta / předávání";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Nezávislý klient · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nBez vazby na Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Nezávislý klient · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nBez vazby na Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Jakou hru chcete hrát?";
 "Поиск" = "Hledat";
 "Ничего не найдено" = "Nic nenalezeno";
+"Служба адаптера устарела" = "Služba adaptéru je zastaralá";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikace byla aktualizována, ale služba adaptéru ne. Aktualizujte ji, aby se opravy projevily.";

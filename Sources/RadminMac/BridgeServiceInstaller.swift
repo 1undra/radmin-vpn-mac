@@ -2,9 +2,15 @@
 import CryptoKit
 import Darwin
 import Foundation
+import RadminCore
 
 enum BridgeServiceInstaller {
-    static var installed: Bool { FileManager.default.fileExists(atPath: "/Library/LaunchDaemons/dev.radminvpn.mac.bridge.plist") }
+    static var status: BridgeServiceStatus {
+        let path = "/Library/LaunchDaemons/dev.radminvpn.mac.bridge.plist"
+        guard FileManager.default.fileExists(atPath: path) else { return .missing }
+        let digest = Bundle.main.url(forResource: "bridge", withExtension: "sha256").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        return BridgeServiceStatus(definition: FileManager.default.contents(atPath: path) ?? Data(), bundledDigest: digest)
+    }
     private static func shellQuote(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
     static func install() async throws -> String {
         guard let directory = Bundle.main.executableURL?.deletingLastPathComponent(),

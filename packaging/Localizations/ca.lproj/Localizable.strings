@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Una única autorització d’administrador en instal·lar. Les reconnexions posteriors utilitzen el servei del sistema.";
 "Язык интерфейса: русский" = "Idioma de la interfície: català (segons l’idioma del Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Aquesta versió no admet servidors intermediaris ni actualitzacions automàtiques.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Client compatible independent, no afiliat a Famatech. Connexió nativa sense Wine ni components de Windows.";
 "Исходный движок OpenRad" = "Motor OpenRad original";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Llicències: GPL-3.0 i MIT. Els avisos complets de les dependències són a la carpeta Resources de l’aplicació.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Esperes de finestra UDP";
 "Потери: вход / адаптер" = "Pèrdues: entrada / adaptador";
 "Потери: очередь / пересылка" = "Pèrdues: cua / reenviament";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client independent · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNo afiliat a Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client independent · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNo afiliat a Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "A quin joc vols jugar?";
 "Поиск" = "Cerca";
 "Ничего не найдено" = "Cap resultat";
+"Служба адаптера устарела" = "El servei de l’adaptador està desactualitzat";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "L’aplicació s’ha actualitzat, però el servei de l’adaptador no. Actualitzeu-lo perquè les correccions funcionin.";

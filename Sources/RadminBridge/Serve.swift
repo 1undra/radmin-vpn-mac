@@ -119,7 +119,10 @@ func serveInterface(_ arguments: [String]) throws {
         if descriptors[1].revents & Int16(POLLIN) != 0 {
             let count = read(utun, &readBuffer, readBuffer.count)
             if count > 4 && Array(readBuffer[0..<4]) == [0, 0, 0, UInt8(AF_INET)] {
-                try enqueue(bridge.outgoing(Array(readBuffer[4..<count]), now: now))
+                let packet = Array(readBuffer[4..<count])
+                if let local = bridge.selfAddressed(packet) {
+                    if packetQueue.count < 256 { packetQueue.append(local) }
+                } else { try enqueue(bridge.outgoing(packet, now: now)) }
             } else if count < 0 && errno != EAGAIN && errno != EINTR { throw BridgeFailure.system("utun read failed") }
         }
         if now - lastTick >= 1 { try enqueue(bridge.tick(now: now)); lastTick = now }

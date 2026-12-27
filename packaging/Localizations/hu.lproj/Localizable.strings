@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Egyetlen rendszergazdai jóváhagyás a telepítéskor. A későbbi csatlakozások a rendszerszolgáltatást használják.";
 "Язык интерфейса: русский" = "A felület nyelve: magyar (a Mac nyelve szerint)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Ez a verzió nem támogatja a proxyszervereket és az automatikus frissítést.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Független, kompatibilis kliens. Nem áll kapcsolatban a Famatech céggel. Natív kapcsolat Wine és Windows-összetevők nélkül.";
 "Исходный движок OpenRad" = "Eredeti OpenRad-motor";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licencek: GPL-3.0 és MIT. A függőségek teljes tájékoztatói az alkalmazás Resources mappájában találhatók.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "UDP-ablak várakozásai";
 "Потери: вход / адаптер" = "Veszteség: bemenet / adapter";
 "Потери: очередь / пересылка" = "Veszteség: sor / továbbítás";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Független kliens · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNem áll kapcsolatban a Famatech céggel.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Független kliens · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNem áll kapcsolatban a Famatech céggel.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Melyik játékkal szeretne játszani?";
 "Поиск" = "Keresés";
 "Ничего не найдено" = "Nincs találat";
+"Служба адаптера устарела" = "Az adapterszolgáltatás elavult";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Az alkalmazás frissült, de az adapterszolgáltatás nem. Frissítse, hogy a javítások érvénybe lépjenek.";

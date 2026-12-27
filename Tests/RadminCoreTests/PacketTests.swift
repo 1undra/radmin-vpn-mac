@@ -68,6 +68,15 @@ func arp(op: UInt8, source: IPv4 = peerIP, target: IPv4 = localIP, sourceMAC: [U
     #expect(Array(next[0][12..<14]) == [8, 0])
 }
 
+@Test func ownAddressIsDeliveredLocally() {
+    let bridge = EthernetBridge(mac: localMAC, address: localIP)
+    let own = packet(to: localIP)
+    #expect(bridge.selfAddressed(own + [0, 0]) == own)
+    #expect(bridge.selfAddressed(packet()) == nil)
+    #expect(bridge.selfAddressed(Array(own.prefix(19))) == nil)
+    #expect(EthernetBridge(mac: localMAC).selfAddressed(own) == nil)
+}
+
 @Test func respondsOnlyToARPForLocalAddress() {
     var bridge = EthernetBridge(mac: localMAC, address: localIP)
     let response = bridge.incoming(arp(op: 1), now: 0)

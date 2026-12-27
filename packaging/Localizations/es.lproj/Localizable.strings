@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Una única autorización de administrador al instalar. Las reconexiones posteriores usan el servicio del sistema.";
 "Язык интерфейса: русский" = "Idioma de la interfaz: español (según el idioma del Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Esta versión no admite servidores proxy ni actualizaciones automáticas.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Cliente compatible independiente, no afiliado a Famatech. Conexión nativa sin Wine ni componentes de Windows.";
 "Исходный движок OpenRad" = "Motor OpenRad original";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licencias: GPL-3.0 y MIT. Los avisos completos de las dependencias están en la carpeta Resources de la aplicación.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Esperas de ventana UDP";
 "Потери: вход / адаптер" = "Pérdidas: entrada / adaptador";
 "Потери: очередь / пересылка" = "Pérdidas: cola / reenvío";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Cliente independiente · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNo afiliado a Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Cliente independiente · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNo afiliado a Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "¿A qué juego quieres jugar?";
 "Поиск" = "Buscar";
 "Ничего не найдено" = "Sin resultados";
+"Служба адаптера устарела" = "El servicio del adaptador está desactualizado";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "La aplicación se ha actualizado, pero el servicio del adaptador no. Actualícelo para que las correcciones surtan efecto.";

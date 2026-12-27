@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Jedna zgoda administratora podczas instalacji. Kolejne połączenia korzystają z usługi systemowej.";
 "Язык интерфейса: русский" = "Język interfejsu: polski (zgodnie z językiem Maca)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Serwery proxy i automatyczne uaktualnienia nie są obsługiwane w tej wersji.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Niezależny zgodny klient. Niezwiązany z Famatech. Natywne połączenie bez Wine i składników Windows.";
 "Исходный движок OpenRad" = "Oryginalny silnik OpenRad";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licencje: GPL-3.0 i MIT. Pełne informacje o zależnościach znajdują się w katalogu Resources aplikacji.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Oczekiwania na okno UDP";
 "Потери: вход / адаптер" = "Straty: wejście / adapter";
 "Потери: очередь / пересылка" = "Straty: kolejka / przekazywanie";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Niezależny klient · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNiezwiązany z Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Niezależny klient · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNiezwiązany z Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "W co chcesz zagrać?";
 "Поиск" = "Szukaj";
 "Ничего не найдено" = "Brak wyników";
+"Служба адаптера устарела" = "Usługa adaptera jest nieaktualna";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikacja została uaktualniona, ale usługa adaptera nie. Uaktualnij ją, aby poprawki zaczęły działać.";

@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "O singură aprobare de administrator la instalare. Reconectările ulterioare folosesc serviciul de sistem.";
 "Язык интерфейса: русский" = "Limba interfeței: română (după limba Mac-ului)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Serverele proxy și actualizările automate nu sunt acceptate în această versiune.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Client compatibil independent, neafiliat cu Famatech. Conexiune nativă fără Wine sau componente Windows.";
 "Исходный движок OpenRad" = "Motorul OpenRad original";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licențe: GPL-3.0 și MIT. Notificările complete despre dependențe se află în dosarul Resources al aplicației.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Așteptări fereastră UDP";
 "Потери: вход / адаптер" = "Pierderi: intrare / adaptor";
 "Потери: очередь / пересылка" = "Pierderi: coadă / retransmitere";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client independent · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNeafiliat cu Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Client independent · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNeafiliat cu Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Ce joc doriți să jucați?";
 "Поиск" = "Căutare";
 "Ничего не найдено" = "Niciun rezultat";
+"Служба адаптера устарела" = "Serviciul adaptorului este învechit";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplicația a fost actualizată, dar serviciul adaptorului nu. Actualizați-l pentru ca remedierile să aibă efect.";

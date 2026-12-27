@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Yksi ylläpitäjän hyväksyntä asennuksen yhteydessä. Myöhemmät yhteydet käyttävät järjestelmäpalvelua.";
 "Язык интерфейса: русский" = "Käyttöliittymän kieli: suomi (Macin kielen mukaan)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Tämä versio ei tue proxy-palvelimia eikä automaattisia päivityksiä.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Itsenäinen yhteensopiva asiakasohjelma. Ei yhteyttä Famatechiin. Natiivi yhteys ilman Wineä tai Windows-osia.";
 "Исходный движок OpenRad" = "Alkuperäinen OpenRad-moottori";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Lisenssit: GPL-3.0 ja MIT. Täydelliset riippuvuuksien ilmoitukset ovat apin Resources-kansiossa.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "UDP-ikkunan odotukset";
 "Потери: вход / адаптер" = "Hävikki: tulo / sovitin";
 "Потери: очередь / пересылка" = "Hävikki: jono / välitys";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Itsenäinen asiakasohjelma · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nEi yhteyttä Famatechiin.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Itsenäinen asiakasohjelma · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nEi yhteyttä Famatechiin.";
 "%.1f МБ/с" = "%.1f Mt/s";
 "%.1f КБ/с" = "%.1f kt/s";
 "%.0f Б/с" = "%.0f t/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Mitä peliä haluat pelata?";
 "Поиск" = "Etsi";
 "Ничего не найдено" = "Ei tuloksia";
+"Служба адаптера устарела" = "Sovitinpalvelu on vanhentunut";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Sovellus on päivitetty, mutta sovitinpalvelua ei. Päivitä se, jotta korjaukset tulevat voimaan.";

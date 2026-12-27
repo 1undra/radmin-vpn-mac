@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Ena skrbniška odobritev ob namestitvi. Poznejše povezave uporabljajo sistemsko storitev.";
 "Язык интерфейса: русский" = "Jezik vmesnika: slovenščina (po jeziku Maca)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Posredniški strežniki in samodejne posodobitve v tej različici niso podprti.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Neodvisen združljiv odjemalec. Ni povezan s podjetjem Famatech. Domorodna povezava brez Wine in sestavnih delov Windows.";
 "Исходный движок OpenRad" = "Izvirni pogon OpenRad";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licence: GPL-3.0 in MIT. Celotna obvestila o odvisnostih so v mapi Resources v aplikaciji.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Čakanja na okno UDP";
 "Потери: вход / адаптер" = "Izgube: vhod / vmesnik";
 "Потери: очередь / пересылка" = "Izgube: vrsta / posredovanje";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Neodvisen odjemalec · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNi povezan s podjetjem Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Neodvisen odjemalec · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNi povezan s podjetjem Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Katero igro želite igrati?";
 "Поиск" = "Iskanje";
 "Ничего не найдено" = "Ni zadetkov";
+"Служба адаптера устарела" = "Storitev vmesnika je zastarela";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikacija je posodobljena, storitev vmesnika pa ne. Posodobite jo, da bodo popravki začeli veljati.";

@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Satu persetujuan administrator saat penginstalan. Koneksi berikutnya menggunakan layanan sistem.";
 "Язык интерфейса: русский" = "Bahasa antarmuka: Indonesia (mengikuti bahasa Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Server proxy dan pembaruan otomatis tidak didukung di versi ini.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Klien kompatibel independen. Tidak berafiliasi dengan Famatech. Koneksi asli tanpa Wine atau komponen Windows.";
 "Исходный движок OpenRad" = "Mesin OpenRad asli";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Lisensi: GPL-3.0 dan MIT. Pemberitahuan lengkap mengenai dependensi ada di folder Resources di dalam aplikasi.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Penantian jendela UDP";
 "Потери: вход / адаптер" = "Kehilangan: masukan / adaptor";
 "Потери: очередь / пересылка" = "Kehilangan: antrean / penerusan";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Klien independen · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nTidak berafiliasi dengan Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Klien independen · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nTidak berafiliasi dengan Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Game apa yang ingin Anda mainkan?";
 "Поиск" = "Cari";
 "Ничего не найдено" = "Tidak ada hasil";
+"Служба адаптера устарела" = "Layanan adaptor sudah usang";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikasi telah diperbarui, tetapi layanan adaptor belum. Perbarui agar perbaikan berlaku.";

@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.4 — 2026-12-27
 
+- Closing the window no longer quits: the VPN stays connected, the Dock icon
+  disappears and a menu bar icon reopens the window. Use Quit (⌘Q) to exit.
+- The menu bar icon can also connect, disconnect and quit without opening the window.
+- The Mac can reach its own Radmin address, so a local server also answers on its
+  `26.x.x.x` IP. This needs the updated adapter service.
+- After an application update, connecting offers to update an outdated adapter service.
 - Creating a network whose name is already taken now says so; every other failure
   is also explained in plain words, with the technical text kept in connection details.
 - Leaving a network works again: the engine now receives its identifier.

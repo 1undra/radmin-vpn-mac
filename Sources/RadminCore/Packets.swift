@@ -84,6 +84,13 @@ public struct EthernetBridge: Sendable {
             + Array(repeating: 0, count: 6) + target.bytes
         return ethernet(payload, to: Array(repeating: 255, count: 6), type: 0x0806)
     }
+    /// macOS routes traffic for our own point-to-point address into utun instead of
+    /// lo0. No peer can answer for it, so the caller must hand it back to the kernel.
+    public func selfAddressed(_ packet: [UInt8]) -> [UInt8]? {
+        guard let address, let packet = ipv4Packet(packet),
+              Array(packet[16..<20]) == address.bytes else { return nil }
+        return packet
+    }
     public mutating func outgoing(_ packet: [UInt8], now: TimeInterval) -> [[UInt8]] {
         guard address != nil, let packet = ipv4Packet(packet),
               let destination = IPv4(bytes: Array(packet[16..<20])) else { return [] }

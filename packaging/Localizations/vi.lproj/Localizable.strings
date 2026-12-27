@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Chỉ cần quản trị viên phê duyệt một lần khi cài đặt. Các kết nối sau đó sử dụng dịch vụ hệ thống.";
 "Язык интерфейса: русский" = "Ngôn ngữ giao diện: Tiếng Việt (theo ngôn ngữ của máy Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Phiên bản này không hỗ trợ máy chủ proxy và cập nhật tự động.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Ứng dụng tương thích độc lập. Không liên kết với Famatech. Kết nối nguyên bản không cần Wine hoặc thành phần Windows.";
 "Исходный движок OpenRad" = "Công cụ OpenRad gốc";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Giấy phép: GPL-3.0 và MIT. Thông báo đầy đủ về các thành phần phụ thuộc nằm trong thư mục Resources của ứng dụng.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Số lần chờ cửa sổ UDP";
 "Потери: вход / адаптер" = "Mất: đầu vào / bộ điều hợp";
 "Потери: очередь / пересылка" = "Mất: hàng đợi / chuyển tiếp";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Ứng dụng độc lập · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nKhông liên kết với Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Ứng dụng độc lập · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nKhông liên kết với Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Bạn muốn chơi trò chơi nào?";
 "Поиск" = "Tìm kiếm";
 "Ничего не найдено" = "Không tìm thấy kết quả";
+"Служба адаптера устарела" = "Dịch vụ bộ điều hợp đã lỗi thời";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Ứng dụng đã được cập nhật nhưng dịch vụ bộ điều hợp thì chưa. Hãy cập nhật để các bản sửa lỗi có hiệu lực.";

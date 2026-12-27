@@ -244,7 +244,7 @@ private struct RadminWindowContent: View {
                 Text(verbatim: model.technicalError).font(RadminFont.text(12)).foregroundStyle(.secondary).lineLimit(6).textSelection(.enabled)
             }
             Divider()
-            Text(L("Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(RadminFont.text(12)).foregroundStyle(.secondary)
+            Text(L("Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(RadminFont.text(12)).foregroundStyle(.secondary)
         }.font(RadminFont.text(13))
     }
     private func power() { if model.active { model.disconnect() } else { model.connect() } }

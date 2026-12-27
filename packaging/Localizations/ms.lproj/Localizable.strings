@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Satu kelulusan pentadbir semasa pemasangan. Sambungan seterusnya menggunakan perkhidmatan sistem.";
 "Язык интерфейса: русский" = "Bahasa antara muka: Melayu (mengikut bahasa Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Pelayan proksi dan kemas kini automatik tidak disokong dalam versi ini.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Klien serasi yang bebas. Tidak bergabung dengan Famatech. Sambungan asli tanpa Wine atau komponen Windows.";
 "Исходный движок OpenRad" = "Enjin OpenRad asal";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Lesen: GPL-3.0 dan MIT. Notis penuh kebergantungan terdapat dalam folder Resources di dalam aplikasi.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Penantian tetingkap UDP";
 "Потери: вход / адаптер" = "Kehilangan: input / penyesuai";
 "Потери: очередь / пересылка" = "Kehilangan: baris gilir / pemajuan";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Klien bebas · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nTidak bergabung dengan Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Klien bebas · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nTidak bergabung dengan Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Permainan apa yang anda mahu main?";
 "Поиск" = "Cari";
 "Ничего не найдено" = "Tiada hasil";
+"Служба адаптера устарела" = "Perkhidmatan penyesuai sudah lapuk";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Aplikasi telah dikemas kini, tetapi perkhidmatan penyesuai belum. Kemas kininya supaya pembetulan berkuat kuasa.";

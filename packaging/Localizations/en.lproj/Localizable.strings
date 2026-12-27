@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "One administrator approval during installation. Later reconnections use the system service.";
 "Язык интерфейса: русский" = "Interface language: English (follows the Mac’s language)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Proxy servers and automatic updates are not supported in this version.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Version 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Version 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Independent compatible client. Not affiliated with Famatech. Native connection without Wine or Windows components.";
 "Исходный движок OpenRad" = "Original OpenRad engine";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licenses: GPL-3.0 and MIT. Full dependency notices are in Resources inside the application.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "UDP window waits";
 "Потери: вход / адаптер" = "Drops: input / adapter";
 "Потери: очередь / пересылка" = "Drops: queue / forwarding";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Independent client · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNot affiliated with Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Independent client · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNot affiliated with Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "What game do you want to play?";
 "Поиск" = "Search";
 "Ничего не найдено" = "Nothing found";
+"Служба адаптера устарела" = "Adapter service is out of date";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "The app was updated, but the adapter service was not. Update it for the fixes to take effect.";

@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Én administratorgodkjenning ved installering. Senere tilkoblinger bruker systemtjenesten.";
 "Язык интерфейса: русский" = "Språk i grensesnittet: norsk bokmål (følger språket på Macen)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Proxytjenere og automatiske oppdateringer støttes ikke i denne versjonen.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Uavhengig kompatibel klient. Ikke tilknyttet Famatech. Innebygd tilkobling uten Wine eller Windows-komponenter.";
 "Исходный движок OpenRad" = "Opprinnelig OpenRad-motor";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Lisenser: GPL-3.0 og MIT. Fullstendige merknader om avhengigheter ligger i Resources-mappen i appen.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Ventetider for UDP-vindu";
 "Потери: вход / адаптер" = "Tap: inndata / adapter";
 "Потери: очередь / пересылка" = "Tap: kø / videresending";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Uavhengig klient · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nIkke tilknyttet Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Uavhengig klient · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nIkke tilknyttet Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Hvilket spill vil du spille?";
 "Поиск" = "Søk";
 "Ничего не найдено" = "Ingen treff";
+"Служба адаптера устарела" = "Adaptertjenesten er utdatert";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "Appen er oppdatert, men det er ikke adaptertjenesten. Oppdater den slik at rettelsene trer i kraft.";

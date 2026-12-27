@@ -36,7 +36,7 @@
 "Одно подтверждение администратора при установке. Затем переподключения используют системную службу." = "Eén keer toestemming van een beheerder bij de installatie. Daarna gebruiken verbindingen de systeemservice.";
 "Язык интерфейса: русский" = "Taal van de interface: Nederlands (volgt de taal van de Mac)";
 "Прокси-сервер и автоматическое обновление в этой версии не поддерживаются." = "Proxyservers en automatische updates worden in deze versie niet ondersteund.";
-"Версия 0.3.3 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.3 · SwiftUI · OpenRad 2.0.1";
+"Версия 0.3.4 · SwiftUI · OpenRad 2.0.1" = "Radmin VPN 0.3.4 · SwiftUI · OpenRad 2.0.1";
 "Независимый совместимый клиент. Не связан с Famatech. Нативное подключение без Wine и Windows-компонентов." = "Onafhankelijke compatibele client. Niet verbonden aan Famatech. Native verbinding zonder Wine of Windows-onderdelen.";
 "Исходный движок OpenRad" = "Oorspronkelijke OpenRad-engine";
 "Лицензии: GPL-3.0 и MIT. Полные уведомления о зависимостях находятся в Resources внутри приложения." = "Licenties: GPL-3.0 en MIT. Volledige vermeldingen van afhankelijkheden staan in de map Resources van de app.";
@@ -85,7 +85,7 @@
 "Ожиданий окна UDP" = "Wachttijden UDP-venster";
 "Потери: вход / адаптер" = "Verlies: invoer / adapter";
 "Потери: очередь / пересылка" = "Verlies: wachtrij / doorsturen";
-"Независимый клиент · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Onafhankelijke client · 0.3.3\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNiet verbonden aan Famatech.";
+"Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech." = "Onafhankelijke client · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nNiet verbonden aan Famatech.";
 "%.1f МБ/с" = "%.1f MB/s";
 "%.1f КБ/с" = "%.1f KB/s";
 "%.0f Б/с" = "%.0f B/s";
@@ -145,3 +145,5 @@
 "В какую игру хотите сыграть?" = "Welke game wil je spelen?";
 "Поиск" = "Zoeken";
 "Ничего не найдено" = "Niets gevonden";
+"Служба адаптера устарела" = "Adapterservice is verouderd";
+"Приложение обновлено, а служба адаптера — нет. Обновите её, чтобы исправления заработали." = "De app is bijgewerkt, maar de adapterservice niet. Werk deze bij om de oplossingen toe te passen.";
