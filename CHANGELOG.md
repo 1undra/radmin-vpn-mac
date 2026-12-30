@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.5 — 2026-12-31
 
 - Administrators can remove a member, and grant or revoke administrator rights, from
   the member's right-click menu, which now follows the Windows client. It also opens
