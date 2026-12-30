@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import Foundation
 
-public struct EngineNetwork: Codable, Sendable, Identifiable {
+public struct EngineNetwork: Codable, Equatable, Sendable, Identifiable {
     public let name: String
     public let networkId: String
     public var id: String { networkId }
     /// The engine leaves a network by its hexadecimal ID, not its display name.
     public var leaveCommand: [String: String] { ["command": "leave", "name": networkId] }
+    /// Acts on another member; the server allows it to administrators only.
+    public func memberCommand(_ action: MemberAction, member: UInt64) -> [String: Any] {
+        ["command": action.rawValue, "name": networkId, "peer": member]
+    }
     /// Removes the network for every member; the server allows it to administrators only.
     public var deleteCommand: [String: String] { ["command": "delete", "name": networkId] }
 }
+public enum MemberAction: String, Sendable { case kick, grantAdmin = "grant_admin", revokeAdmin = "revoke_admin" }
 /// Public game network and the number of members the server reports.
 public struct GameNetwork: Identifiable, Equatable, Sendable {
     public let name: String
@@ -38,6 +43,13 @@ public struct EnginePeerView: Codable, Sendable, Identifiable {
     public let transport: String?
     public var id: UInt64 { peer.rid }
 }
+/// Place of a chat: a network, or a private talk with one member.
+public struct EngineChat: Codable, Equatable, Sendable {
+    public let network: String?
+    public let member: UInt64?
+    public let name: String?
+    public let vip: String?
+}
 public struct EngineTraffic: Codable, Sendable {
     public let sentBytes: UInt64
     public let receivedBytes: UInt64
@@ -57,12 +69,18 @@ public struct EngineSnapshot: Codable, Sendable {
     /// Role of each member by network ID and member RID; 2 is an administrator.
     public let roles: [String: [String: Int]]?
     public let peers: [String: EnginePeerView]
+    /// Chats the server listed, by chat ID.
+    public let chats: [String: EngineChat]?
     public let interfaceReady: Bool
     public let interfaceError: String?
     public let traffic: EngineTraffic
     public let latencyMs: UInt32
     public var sortedPeers: [EnginePeerView] {
         peers.values.sorted { ($0.peer.name, $0.peer.rid) < ($1.peer.name, $1.peer.rid) }
+    }
+    public func isAdministrator(_ rid: UInt64?, of network: EngineNetwork) -> Bool {
+        guard let rid else { return false }
+        return roles?[network.networkId]?[String(rid)] == 2
     }
     public func isLastAdministrator(_ rid: UInt64?, of network: EngineNetwork) -> Bool {
         guard let rid, let members = roles?[network.networkId] else { return false }

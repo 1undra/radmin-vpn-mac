@@ -7,7 +7,7 @@ public enum EngineFailure: Equatable, Sendable {
     case nameTaken, createRefused, joinRefused, leaveRefused, lastAdministrator, operationRefused
     case wrongPassword, passwordLength, invalidNetworkInput, invalidDeviceName
     case busyQueue, noAnswer, serverUnreachable, connectionLost
-    case keychain, registration
+    case keychain, registration, proxy
     case adapterUnavailable, adapterBusy, adapterFailed, adapterTimeout, administratorCancelled
     case installationFailed, serviceOwnedByAnotherUser, damagedApplication
     case peerNotResponding, peerNotConnected, engineStopped, unknown
@@ -21,6 +21,7 @@ public enum EngineFailure: Equatable, Sendable {
             if has("checksum") { return .damagedApplication }
             return .installationFailed
         }
+        if has("proxy") { return .proxy }
         if has("network operation refused") {
             switch activity {
             // Observed on the live service for an existing name.

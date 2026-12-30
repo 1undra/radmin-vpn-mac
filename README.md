@@ -16,6 +16,14 @@ CrossOver, Rosetta, Windows services, or proprietary DLLs are required.
 - Join existing private Radmin VPN networks and reconnect with the same device identity.
 - Native SwiftUI window with network groups, per-network selection, light/dark themes,
   peer status, and authenticated latency measurements.
+- Familiar menus, dialogs, icons, and settings modelled on the Windows client, with the
+  standard macOS window buttons.
+- Chat with Windows members: network and private chats, history, replies, editing,
+  deletion, emoji, joins and departures, and notifications that open the right chat.
+- Member management for administrators: remove a member, grant or revoke administrator
+  rights, and restrict a member in the chat.
+- The VPN stays connected when the window is closed; a menu bar icon reopens it.
+- An optional HTTP proxy for the server and relay connections, and an update check.
 - Direct TCP, direct UDP, and relay transports through the [OpenRad](https://github.com/gringoestrangeiro/openrad) engine.
 - IPv4 traffic through a macOS `utun` adapter, with Ethernet/ARP translation and MTU 1500.
 - Device credentials in macOS Keychain; network passwords are not saved by the application.
@@ -35,11 +43,19 @@ CrossOver, Rosetta, Windows services, or proprietary DLLs are required.
 4. Wait for the peer to connect. Its `26.x.x.x` address can then be used by games
    and other IPv4 applications.
 
-The interface follows the Mac's language and covers every macOS interface
-language; English is used for anything else. Most translations have not yet been
+The interface follows the Mac's language, or the one chosen in **System → Settings →
+Language**, and covers every macOS interface language; English is used for anything
+else. Most translations have not yet been
 reviewed by native speakers. Repeated joins do not require the network
 password once server membership has been saved. Administrator authorization and
-Keychain authorization are separate macOS permissions.
+Keychain authorization are separate macOS permissions. After an update, the app may
+offer to update the adapter service when connecting.
+
+### Chat
+
+The chat button beside the menus opens the list of chats; the one on a network opens
+that network's chat directly. Earlier messages load when scrolling up. Messages can be
+read and sent only while the VPN is connected.
 
 ### Minecraft Java
 
@@ -100,6 +116,9 @@ MTU 1500, bidirectional transfers with SHA-256 checks, and a Minecraft Java
 connection. The user also confirmed successful use with a phone hotspot and a
 separate VPN. These are specific tested setups, not a guarantee for every NAT,
 firewall, or external VPN.
+
+The chat history was checked with automated tests and a simulated server; it still
+needs wider testing with the real service.
 
 The implementation currently carries **IPv4**, not arbitrary Ethernet or IPv6.
 Some settings and remote-management actions from the Windows application are

@@ -37,7 +37,7 @@ struct RadminDialog<Content: View, Buttons: View>: View {
 }
 
 /// Text box of the Windows client, with its blue outline while editing.
-private struct RadminFieldBox: ViewModifier {
+struct RadminFieldBox: ViewModifier {
     let focused: Bool
     @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {

@@ -13,20 +13,26 @@ enum RadminAssets {
     }()
 }
 
-/// Aligns the standard macOS close and minimize buttons with the taller
-/// colored title bar. An empty compact toolbar makes AppKit center them.
+/// Keeps the macOS buttons over the title bar each window draws; only the chat has the green one.
 struct WindowConfigurator: NSViewRepresentable {
+    var resizable = false
     final class Probe: NSView {
+        var resizable = false
         private var behavior: NSKeyValueObservation?
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             guard let window else { return }
             window.isMovableByWindowBackground = true
+            window.isRestorable = false
             window.titlebarAppearsTransparent = true
             window.titlebarSeparatorStyle = .none
-            if window.toolbar == nil { window.toolbar = NSToolbar(identifier: "RadminTitleBar") }
+            window.titleVisibility = .hidden
+            // An empty toolbar gives the title bar the height that centers the buttons.
+            window.toolbar = NSToolbar()
             window.toolbarStyle = .unifiedCompact
-            // The Windows client has neither a full-screen nor a maximize button.
+            guard !resizable else { return }
+            window.standardWindowButton(.zoomButton)?.isHidden = true
+            // These windows have neither a full-screen nor a maximize mode.
             // SwiftUI restores its own behavior later, so the choice is reapplied on each change.
             behavior = window.observe(\.collectionBehavior, options: [.initial]) { window, _ in
                 MainActor.assumeIsolated {
@@ -34,11 +40,51 @@ struct WindowConfigurator: NSViewRepresentable {
                     window.collectionBehavior = window.collectionBehavior.subtracting([.fullScreenPrimary, .fullScreenAuxiliary]).union(.fullScreenNone)
                 }
             }
-            window.standardWindowButton(.zoomButton)?.isHidden = true
         }
     }
-    func makeNSView(context: Context) -> Probe { Probe() }
+    func makeNSView(context: Context) -> Probe { let probe = Probe(); probe.resizable = resizable; return probe }
     func updateNSView(_ view: Probe, context: Context) {}
+}
+
+/// Title bar of the settings and chat windows.
+struct WindowBar: View {
+    let title: String
+    var resizable = false
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let colors = RadminColors(dark: scheme == .dark)
+        HStack(spacing: 0) {
+            Text(title).font(RadminFont.text(16)).foregroundStyle(colors.text).lineLimit(1)
+            Spacer(minLength: 0)
+        }.padding(.leading, 82).padding(.trailing, 13).frame(height: 38).background(colors.titleBar).background(WindowConfigurator(resizable: resizable))
+    }
+}
+
+/// Switch of the Windows client, with its state written beside it when needed.
+struct RadminSwitchStyle: ToggleStyle {
+    var described = true
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorScheme) private var scheme
+    private func track(_ on: Bool) -> Color { on ? Color(red: 0.08, green: 0.42, blue: 0.49) : (scheme == .dark ? Color(red: 0.12, green: 0.17, blue: 0.24) : Color(white: 0.75)) }
+    private func knob(_ on: Bool) -> some View {
+        ZStack(alignment: on ? .trailing : .leading) {
+            Capsule().fill(track(on)).frame(width: 30, height: 11)
+            Circle().fill(on ? Color(red: 0.0, green: 0.72, blue: 0.83) : .white).frame(width: 17, height: 17).shadow(color: .black.opacity(0.3), radius: 1)
+        }.frame(width: 32, height: 18).animation(.easeOut(duration: 0.12), value: on)
+    }
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            Group {
+                if described {
+                    VStack(alignment: .leading, spacing: 8) {
+                        configuration.label
+                        HStack(spacing: 8) { knob(configuration.isOn); Text(configuration.isOn ? L("Включено") : L("Выключено")) }
+                    }
+                } else { HStack { configuration.label; Spacer(minLength: 4); knob(configuration.isOn) } }
+            }.contentShape(Rectangle()).opacity(enabled ? 1 : 0.5)
+        }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isToggle)
+            .accessibilityValue(configuration.isOn ? L("Включено") : L("Выключено"))
+    }
 }
 
 struct RadminTitleBar: View {
@@ -55,7 +101,8 @@ struct RadminTitleBar: View {
                 .lineLimit(1).fixedSize()
         }.environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore).accessibilityLabel("Radmin VPN")
-            .frame(maxWidth: .infinity).frame(height: Self.height).background(colors.titleBar)
+            .padding(.leading, 66).frame(maxWidth: .infinity).frame(height: Self.height)
+            .background(colors.titleBar)
             .background(WindowConfigurator())
     }
 }

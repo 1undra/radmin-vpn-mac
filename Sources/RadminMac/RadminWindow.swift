@@ -5,7 +5,7 @@ import RadminCore
 
 enum RadminAppearance: String, CaseIterable {
     case light, dark, system
-    var title: String { switch self { case .light: L("Светлая"); case .dark: L("Тёмная"); case .system: L("Автоматически") } }
+    @MainActor var title: String { switch self { case .light: L("Светлая"); case .dark: L("Тёмная"); case .system: L("Автоматически") } }
     var scheme: ColorScheme? { switch self { case .light: .light; case .dark: .dark; case .system: nil } }
 }
 
@@ -38,9 +38,11 @@ struct RadminColors {
 
 struct RadminWindow: View {
     @ObservedObject var model: RuntimeModel
+    @ObservedObject private var language = InterfaceLanguage.shared
     @AppStorage("appearance") private var appearance = RadminAppearance.dark.rawValue
     var body: some View {
-        RadminWindowContent(model: model)
+        RadminWindowContent(model: model).id(language.code)
+            .environment(\.layoutDirection, InterfaceLanguage.direction)
             .preferredColorScheme(RadminAppearance(rawValue: appearance)?.scheme)
             .tint(RadminColors.teal)
     }
@@ -52,10 +54,10 @@ private struct RadminWindowContent: View {
         let peer: UInt64
     }
     @ObservedObject var model: RuntimeModel
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var scheme
     @State private var collapsed: Set<String> = []
     @State private var selection: PeerRowSelection?
-    @State private var showDetails = false
     private var colors: RadminColors { RadminColors(dark: scheme == .dark) }
     private var address: String { model.snapshot?.vip ?? model.lastAddress ?? "—" }
     private var status: String {
@@ -71,25 +73,13 @@ private struct RadminWindowContent: View {
     var body: some View {
         VStack(spacing: 0) {
             RadminTitleBar(colors: colors)
-            HStack(spacing: 10) {
-                Menu(L("Система")) {
-                    Button(model.active ? L("Отключить") : L("Подключить")) { power() }.disabled(model.phase == "stopping")
-                    SettingsLink { Text(L("Настройки…")) }
-                    Divider()
-                    Button(L("Выход")) { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
-                }
-                Menu(L("Сеть")) {
-                    Button(L("Создать сеть…")) { model.showCreateNetwork = true }.disabled(!model.serverConnected)
-                    Button(L("Присоединиться к сети…")) { model.showJoinNetwork = true }.disabled(!model.serverConnected)
-                    Divider()
-                    Button(L("Повторить соединения")) { model.retryPeers() }.disabled(!model.serverConnected)
-                }
-                Menu(L("Справка")) {
-                    Button(L("О программе и соединении")) { showDetails = true }
-                }
+            HStack(spacing: 2) {
+                MenuTitle(title: L("Система")) { model.systemMenu + [.separator, model.quitEntry] }
+                MenuTitle(title: L("Сеть")) { model.networkMenu }
+                MenuTitle(title: L("Справка")) { model.helpMenu }
                 Spacer(minLength: 0)
-            }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
-                .font(RadminFont.text(15)).foregroundStyle(colors.text).lineLimit(1).padding(.horizontal, 15).frame(height: 35)
+                ChatButton(model: model).padding(.trailing, -6)
+            }.font(RadminFont.text(15)).foregroundStyle(colors.text).lineLimit(1).padding(.leading, 10).padding(.trailing, 15).frame(height: 35)
 
             HStack(spacing: 6) {
                 Button(action: power) {
@@ -104,9 +94,9 @@ private struct RadminWindowContent: View {
                     .accessibilityLabel(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                     .help(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(Color(red: 0.247, green: 0.635, blue: 0.710)).lineLimit(1)
+                    DeviceNameField(model: model)
                     Text(address).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(colors.text).textSelection(.enabled)
-                        .contextMenu { Button(L("Скопировать IP-адрес")) { copy(address) } }
+                        .rightClickMenu { model.addressMenu(address) }
                     Text(status).font(.custom("Tahoma-Bold", size: 15)).lineLimit(1)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9).frame(height: 22)
@@ -115,8 +105,14 @@ private struct RadminWindowContent: View {
                 Spacer(minLength: 0)
             }.padding(.horizontal, 9).frame(maxWidth: .infinity, alignment: .leading).frame(height: 97)
                 .background(colors.card, in: RoundedRectangle(cornerRadius: 10)).padding(.horizontal, 10).padding(.bottom, 8)
-                .popover(isPresented: $showDetails) { connectionDetails.padding(18).frame(width: 280) }
 
+            if let update = model.update {
+                HStack(spacing: 6) {
+                    Text(L("Доступна версия %@", update.version)).lineLimit(2)
+                    Spacer(minLength: 0)
+                    Button(L("Скачать")) { NSWorkspace.shared.open(update.page) }.buttonStyle(RadminActionButton(dark: colors.dark, highlighted: true, dialog: true))
+                }.font(RadminFont.text(12)).padding(.horizontal, 10).padding(.bottom, 8)
+            }
             if let error = model.snapshot?.interfaceError {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -161,24 +157,46 @@ private struct RadminWindowContent: View {
             }
         }.background(colors.background).overlay(alignment: .bottomTrailing) { ResizeGrip() }
             .ignoresSafeArea(.container, edges: .top).navigationTitle("RadminVPN")
+            .onAppear {
+                let open = openWindow
+                model.openChatWindow = { open(id: chatWindowID) }
+                model.openSettings = {
+                    NSApp.setActivationPolicy(.regular)
+                    open(id: settingsWindowID)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                let target = model
+                Notifier.shared.open = { [weak target] in target?.openChat($0) }
+            }
             .sheet(isPresented: $model.showJoinNetwork) { RadminNetworkSheet(model: model, creating: false) }
             .sheet(isPresented: $model.showCreateNetwork) { RadminNetworkSheet(model: model, creating: true) }
             .sheet(isPresented: $model.showBridgeSetup) { RadminBridgeDialog(model: model) }
+            .sheet(isPresented: $model.showDetails) {
+                RadminDialog(title: L("Сведения о соединении"), width: 360, close: { model.showDetails = false }) { connectionDetails } buttons: { EmptyView() }
+                    .onExitCommand { model.showDetails = false }
+            }
+            .sheet(isPresented: $model.showAbout) { RadminAboutDialog(model: model) }
+            .sheet(item: $model.properties) { RadminPropertiesDialog(model: model, selection: $0) { "\(transport($0)) · \(qualityDescription($0))" } }
+            .sheet(item: $model.removal) { RadminRemovalDialog(model: model, selection: $0) }
             .sheet(item: $model.departure) { RadminDepartureDialog(model: model, departure: $0) }
     }
     private func networkCard(_ network: EngineNetwork, snapshot: EngineSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Button {
-                if !collapsed.insert(network.id).inserted { collapsed.remove(network.id) }
-            } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: collapsed.contains(network.id) ? "arrowtriangle.right.fill" : "arrowtriangle.down.fill").font(.system(size: 8)).frame(width: 10)
-                    Text(network.name).font(RadminFont.bold(15)).lineLimit(1)
-                    Spacer(minLength: 0)
-                }.contentShape(Rectangle())
-            }.buttonStyle(.plain).padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 3)
-                .accessibilityLabel(collapsed.contains(network.id) ? L("Развернуть сеть %@", network.name) : L("Свернуть сеть %@", network.name))
-                .contextMenu { Button(L("Выйти из сети…")) { model.requestDeparture(from: network) }.disabled(model.operationPending) }
+            // Side by side rather than one over the other, so assistive tools reach both.
+            HStack(spacing: 0) {
+                Button {
+                    if !collapsed.insert(network.id).inserted { collapsed.remove(network.id) }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: collapsed.contains(network.id) ? "arrowtriangle.right.fill" : "arrowtriangle.down.fill").font(.system(size: 8)).frame(width: 10)
+                        Text(network.name).font(RadminFont.bold(15)).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }.padding(.leading, 10).padding(.top, 8).padding(.bottom, 3).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                    .accessibilityLabel(collapsed.contains(network.id) ? L("Развернуть сеть %@", network.name) : L("Свернуть сеть %@", network.name))
+                    .rightClickMenu { model.membershipMenu(network) }
+                ChatButton(model: model, network: network.id).padding(.trailing, 7).padding(.top, 5)
+            }
             if !collapsed.contains(network.id) {
                 let peers = snapshot.sortedPeers.filter { $0.peer.networkIds.contains(network.id) }
                 if peers.isEmpty { Text(L("Нет других участников")).font(RadminFont.text(13)).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 3) }
@@ -196,14 +214,14 @@ private struct RadminWindowContent: View {
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { model.ping(peer) })
-                        .contextMenu {
-                            Text(transport(peer))
-                            Button("Ping") { model.ping(peer) }.disabled(peer.status != "Connected")
-                            Button(L("Скопировать IP-адрес")) { copy(peer.peer.vip) }
-                        }.help("\(transport(peer)) · \(qualityDescription(peer))")
+                        .help("\(transport(peer)) · \(qualityDescription(peer))")
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel("\(peer.peer.name), \(peer.peer.vip), \(transport(peer)), \(qualityDescription(peer))")
                         .accessibilityValue(selection == PeerRowSelection(network: network.id, peer: peer.id) ? L("Выбрано") : "")
+                        .rightClickMenu {
+                            selection = PeerRowSelection(network: network.id, peer: peer.id)
+                            return model.memberMenu(peer, in: network)
+                        }
                         .padding(.horizontal, 7)
                 }
             }
@@ -243,12 +261,9 @@ private struct RadminWindowContent: View {
                 Text(L("Технические сведения")).fontWeight(.semibold)
                 Text(verbatim: model.technicalError).font(RadminFont.text(12)).foregroundStyle(.secondary).lineLimit(6).textSelection(.enabled)
             }
-            Divider()
-            Text(L("Независимый клиент · 0.3.4\nOpenRad 2.0.1 · GPL-3.0 / MIT\nНе связан с Famatech.")).font(RadminFont.text(12)).foregroundStyle(.secondary)
         }.font(RadminFont.text(13))
     }
     private func power() { if model.active { model.disconnect() } else { model.connect() } }
-    private func copy(_ text: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
     private func rate(_ value: Double) -> String {
         if value >= 1_048_576 { return L("%.1f МБ/с", value / 1_048_576) }
         if value >= 1024 { return L("%.1f КБ/с", value / 1024) }

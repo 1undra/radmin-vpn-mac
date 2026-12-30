@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- Administrators can remove a member, and grant or revoke administrator rights, from
+  the member's right-click menu, which now follows the Windows client. It also opens
+  shared folders and the member's properties.
+- The device can be renamed from the System menu or by double-clicking its name.
+- The Help menu opens the log, online help, bug reports, feature requests, the
+  community and Discord; the About window shows the identification code.
+- An optional chat analysis mode, off by default, records unrecognized Radmin data in a
+  private file on this Mac to help study the chat protocol.
+- Menus, right-click menus, title bars and switches are drawn like the Windows client
+  instead of using the standard macOS ones. Windows keep the red and yellow macOS
+  buttons; only the chat window also has the green one.
+- A log in the Windows client's format is kept in `~/Library/Logs/RadminVPN`.
+- Notifications tell when a member joins or leaves a network; clicking one opens its
+  network's chat window.
+- Chat buttons beside the menus and on each network open a chat window with members,
+  arrivals and departures, and notifications per network. Messages are exchanged with
+  Windows members while connected: write, reply, edit, delete, add emoji, open a private
+  chat, and restrict a member as an administrator. A member can be blocked on this Mac
+  from the right-click menu.
+- The chat history is loaded as on Windows, older messages following when scrolling up,
+  with members who joined, left or were removed, and a mark before what is new. The chat
+  button beside the menus opens the list with nothing selected, or says that Radmin VPN
+  is offline.
+- Icons are redrawn in the style of the Windows client.
+- VoiceOver and other assistive tools can reach the chat button of each network.
+- Settings gain a searchable language list applied at once, notifications, an update
+  check and an HTTP proxy for the server and relay connections.
+
 ## 0.3.4 — 2026-12-27
 
 - Closing the window no longer quits: the VPN stays connected, the Dock icon

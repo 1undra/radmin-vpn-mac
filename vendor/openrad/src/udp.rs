@@ -1030,7 +1030,10 @@ impl Enet {
                 4 => bail!("UDP peer disconnected"),
                 6 if channel == 0 => self.accept_ordered(seq, 1, Cow::Borrowed(payload)),
                 8 if channel == 0 => self.fragment(c, payload)?,
-                _ => bail!("unsupported ENET channel/command"),
+                _ => {
+                    crate::analysis::datagram(kind, channel, payload);
+                    bail!("unsupported ENET channel/command")
+                }
             };
             if c[0] & 128 != 0 && accepted {
                 let mut ack = [1, channel, 0, 0, 0, 0, 0, 0];

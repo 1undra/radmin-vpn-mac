@@ -14,12 +14,60 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use zeroize::Zeroizing;
 
 /// Capacity of the per-connection read-ahead buffer. Typical tunnel records are
 /// below 2 KiB, so one `read` usually returns a record and often several.
 const READ_AHEAD: usize = 8 * 1024;
 /// Poll slice used while waiting for frames; keeps cancellation responsive.
 const POLL_SLICE: Duration = Duration::from_millis(200);
+
+/// HTTP CONNECT proxy for the service and relay connections.
+#[derive(Clone)]
+pub struct Proxy {
+    host: String,
+    port: u16,
+    user: String,
+    password: Zeroizing<String>,
+}
+impl Proxy {
+    pub fn new(host: String, port: u16, user: String, password: Zeroizing<String>) -> Result<Self> {
+        ensure!(
+            !host.is_empty()
+                && host.len() <= 255
+                && !host.chars().any(|c| c.is_control() || c.is_whitespace())
+                && port != 0,
+            "invalid proxy address"
+        );
+        ensure!(
+            user.len() <= 255
+                && password.len() <= 1024
+                && !user.contains(':')
+                && !user.chars().chain(password.chars()).any(char::is_control),
+            "invalid proxy credentials"
+        );
+        Ok(Self { host, port, user, password })
+    }
+}
+static PROXY: std::sync::RwLock<Option<Proxy>> = std::sync::RwLock::new(None);
+fn base64(data: &[u8]) -> Zeroizing<String> {
+    const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut text = Zeroizing::new(String::with_capacity(data.len().div_ceil(3) * 4));
+    for chunk in data.chunks(3) {
+        let bits = chunk.iter().fold(0u32, |n, b| n << 8 | u32::from(*b)) << (8 * (3 - chunk.len()));
+        for i in 0..4 {
+            text.push(if i <= chunk.len() { DIGITS[(bits >> (18 - 6 * i)) as usize & 63] as char } else { '=' });
+        }
+    }
+    text
+}
+/// Applies to connections opened from now on.
+pub fn set_proxy(proxy: Option<Proxy>) {
+    if let Ok(mut current) = PROXY.write() {
+        *current = proxy;
+    }
+}
+
 
 pub struct Framed {
     /// Direct socket access is for addresses and shutdown. Reads must go through
@@ -109,7 +157,63 @@ impl Framed {
         duration: Duration,
         stop: Option<Arc<AtomicBool>>,
     ) -> Result<Self> {
+        // Service and relay connections come through here; direct peer attempts
+        // use connect_timeout and never involve the proxy.
+        let proxy = PROXY.read().map_err(|_| anyhow::anyhow!("proxy settings unavailable"))?.clone();
+        if let Some(proxy) = proxy {
+            return Self::connect_through(&proxy, host, port, duration, stop);
+        }
         Self::connect_timeout(host, port, duration, stop, Duration::from_secs(8))
+    }
+    fn connect_through(
+        proxy: &Proxy,
+        host: &str,
+        port: u16,
+        duration: Duration,
+        stop: Option<Arc<AtomicBool>>,
+    ) -> Result<Self> {
+        ensure!(
+            !host.is_empty() && !host.chars().any(|c| c.is_control() || c.is_whitespace()),
+            "invalid host for the proxy"
+        );
+        let until = Instant::now() + duration.min(Duration::from_secs(12));
+        let mut stream =
+            Self::connect_timeout(&proxy.host, proxy.port, duration, stop, Duration::from_secs(8))
+                .context("Cannot reach the proxy")?;
+        let mut request = Zeroizing::new(format!(
+            "CONNECT {host}:{port} HTTP/1.1\r\nHost: {host}:{port}\r\n"
+        ));
+        if !proxy.user.is_empty() {
+            let login = Zeroizing::new(format!("{}:{}", proxy.user, proxy.password.as_str()));
+            request.push_str("Proxy-Authorization: Basic ");
+            request.push_str(&base64(login.as_bytes()));
+            request.push_str("\r\n");
+        }
+        request.push_str("\r\n");
+        stream.socket.write_all(request.as_bytes()).context("proxy request")?;
+        // Read byte by byte: whatever follows the header belongs to the service.
+        let mut header = Vec::new();
+        stream.socket.set_read_timeout(Some(Duration::from_millis(250)))?;
+        while !header.ends_with(b"\r\n\r\n") {
+            stream.check_cancelled()?;
+            ensure!(Instant::now() < until, "proxy did not answer in time");
+            ensure!(header.len() < 8192, "proxy answer is too long");
+            let mut byte = [0];
+            match stream.socket.read(&mut byte) {
+                Ok(0) => anyhow::bail!("proxy closed the connection"),
+                Ok(_) => header.push(byte[0]),
+                Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::Interrupted) => {}
+                Err(e) => return Err(e).context("proxy answer"),
+            }
+        }
+        let status = std::str::from_utf8(&header).ok()
+            .filter(|text| text.starts_with("HTTP/1."))
+            .and_then(|text| text.split_whitespace().nth(1))
+            .and_then(|code| code.parse::<u16>().ok())
+            .context("proxy sent an invalid answer")?;
+        ensure!((200..300).contains(&status), "proxy refused the connection (HTTP {status})");
+        stream.socket.set_read_timeout(Some(Duration::from_secs(10)))?;
+        Ok(stream)
     }
     pub fn connect_timeout(
         host: &str,
@@ -1157,6 +1261,7 @@ impl Session {
         for i in 0..8 {
             let data = s.receive().context("Receiving attachment membership")?;
             let operation = op(&data)?;
+            crate::analysis::control(operation, &data);
             if i == 0 {
                 ensure!(
                     operation == 21,
@@ -1341,6 +1446,46 @@ mod provision_tests {
             })
             .unwrap_err();
         assert!(error.to_string().contains("timed out"));
+    }
+
+    #[test]
+    fn proxy_tunnel_authenticates_and_preserves_following_bytes() {
+        fn proxy(answer: &'static [u8]) -> (Proxy, std::thread::JoinHandle<String>) {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let server = std::thread::spawn(move || {
+                let (mut socket, _) = listener.accept().unwrap();
+                let mut request = vec![];
+                while !request.ends_with(b"\r\n\r\n") {
+                    let mut byte = [0];
+                    socket.read_exact(&mut byte).unwrap();
+                    request.push(byte[0]);
+                }
+                socket.write_all(answer).unwrap();
+                String::from_utf8(request).unwrap()
+            });
+            let password = Zeroizing::new("secret".to_string());
+            (Proxy::new("127.0.0.1".into(), port, "user".into(), password).unwrap(), server)
+        }
+        let duration = Duration::from_secs(3);
+        let (settings, server) = proxy(b"HTTP/1.1 200 OK\r\nX: y\r\n\r\n\0\0\0\x02hi");
+        let mut stream =
+            Framed::connect_through(&settings, "service.invalid", 17301, duration, None).unwrap();
+        assert_eq!(stream.receive(16).unwrap(), b"hi");
+        assert_eq!(
+            server.join().unwrap(),
+            "CONNECT service.invalid:17301 HTTP/1.1\r\nHost: service.invalid:17301\r\nProxy-Authorization: Basic dXNlcjpzZWNyZXQ=\r\n\r\n"
+        );
+        let (settings, server) = proxy(b"HTTP/1.1 407 Denied\r\n\r\n");
+        let error = Framed::connect_through(&settings, "service.invalid", 17301, duration, None)
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("proxy refused the connection (HTTP 407)"));
+        server.join().unwrap();
+        assert!(Framed::connect_through(&settings, "bad\r\nhost", 1, duration, None).is_err());
+        assert_eq!(base64(b"f").as_str(), "Zg==");
+        assert_eq!(base64(b"foobar").as_str(), "Zm9vYmFy");
+        assert!(Proxy::new("a b".into(), 443, String::new(), Default::default()).is_err());
     }
 
     #[test]

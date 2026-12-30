@@ -57,8 +57,7 @@ setup log records timing/counts rather than packet contents, keys, or passwords.
   connections to the Radmin IP and the application's actual port are supported.
 - Relay, NAT traversal, external VPNs, and network changes affect performance.
   A peer being online does not prove its game port is open.
-- Some Windows settings, roles, remote management,
-  and file-transfer actions have not been implemented.
+- Some Windows settings, remote management, and file-transfer actions have not been implemented.
 - Apple Silicon is tested. Intel builds and multi-user helper installation need
   further real-machine validation.
 - Local signing is not Developer ID/notarization; changes to the signing identity

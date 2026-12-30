@@ -33,7 +33,7 @@ enum BridgeServiceInstaller {
             guard process.terminationStatus == 0 else {
                 throw NSError(domain: "RadminBridgeInstall", code: Int(process.terminationStatus), userInfo: [NSLocalizedDescriptionKey: String(decoding: data.prefix(2048), as: UTF8.self)])
             }
-            return L("Служба адаптера установлена. Подключения больше не требуют пароля администратора для адаптера.")
+            return await L("Служба адаптера установлена. Подключения больше не требуют пароля администратора для адаптера.")
         }.value
     }
 }

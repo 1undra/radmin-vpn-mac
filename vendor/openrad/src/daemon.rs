@@ -418,6 +418,8 @@ impl Request {
             Command::Search { query, cursor } => Self::Search { query, cursor },
             Command::Ping { peer } => Self::Ping { peer },
             Command::RetryPeers => Self::RetryPeers,
+            // Chat is only offered by the native engine.
+            Command::Chat(_) => bail!("chat is not available through the daemon"),
             Command::RetryInterface => Self::RetryInterface,
             Command::Join(name) => Self::Join {
                 name,
@@ -903,7 +905,7 @@ impl Shared {
                     });
                 }
             }
-            Update::Operation { .. } | Update::Catalog { .. } => {}
+            Update::Operation { .. } | Update::Catalog { .. } | Update::Chat(_) | Update::ChatHistory { .. } | Update::ChatNames(_) => {}
         }
     }
     fn disconnected(&self, error: String) {

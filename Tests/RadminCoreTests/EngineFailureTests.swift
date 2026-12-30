@@ -25,6 +25,8 @@ import Testing
         ("Saved Keychain identity is missing for a previously registered device; automatic registration is disabled", .registration),
         ("Keychain identity access was not authorized; previous device preserved", .keychain),
         ("Device name cannot be empty", .invalidDeviceName),
+        ("proxy refused the connection (HTTP 407)", .proxy),
+        ("Cannot reach the proxy: TCP endpoint 192.0.2.1:443: Connection refused (os error 61)", .proxy),
         ("missing field 0x1230", .unknown)
     ]
     for (message, expected) in cases { #expect(EngineFailure.classify(message, during: .connection) == expected, "\(message)") }

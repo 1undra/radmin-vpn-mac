@@ -669,12 +669,20 @@ pub struct Peer {
     pub state: u32,
     pub network_ids: BTreeSet<String>,
 }
+/// Where a chat takes place: a network, or a private talk with one member.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ChatPlace {
+    Network { network: String },
+    Member { member: u64, name: String, vip: Ipv4Addr },
+}
 #[derive(Clone, Default, Serialize)]
 pub struct Membership {
     pub own_rid: u64,
     pub roles: BTreeMap<String, BTreeMap<u64, u32>>,
     pub networks: BTreeMap<String, Network>,
     pub peers: BTreeMap<u64, Peer>,
+    pub chats: BTreeMap<u64, ChatPlace>,
 }
 fn network_id(b: &[u8]) -> Result<String> {
     ensure!(b.len() == 16, "invalid network ID");
@@ -700,6 +708,8 @@ impl Membership {
     pub fn remove_network(&mut self, id: &str) {
         self.networks.remove(id);
         self.roles.remove(id);
+        self.chats
+            .retain(|_, place| !matches!(place, ChatPlace::Network { network } if network == id));
         self.peers.retain(|_, peer| {
             peer.network_ids.remove(id);
             !peer.network_ids.is_empty()
@@ -746,6 +756,10 @@ impl Membership {
                 .or_default()
                 .insert(self.own_rid, role);
         }
+        // Chats are optional: an unreadable one must not cost the network.
+        if let Ok(Some(chat)) = optional(&f, 0x02000381).and_then(|v| v.map(int64).transpose()) {
+            self.chats.insert(chat, ChatPlace::Network { network: id.clone() });
+        }
         self.networks.insert(
             id.clone(),
             Network {
@@ -753,6 +767,18 @@ impl Membership {
                 network_id: id,
             },
         );
+        Ok(())
+    }
+    /// Apply one private chat entry (tag 0x1347 body), which holds the other
+    /// member even when no network is shared any more.
+    pub fn read_private_chat(&mut self, value: &[u8]) -> Result<()> {
+        let f = records(value)?;
+        let chat = int64(field(&f, 0x02000381)?)?;
+        let m = records(field(&f, 0x1317)?)?;
+        let member = int64(field(&m, 0x020001e1)?)?;
+        let name = display_text(field(&m, 0x03000304)?)?;
+        let vip = Ipv4Addr::from(int32(field(&m, 0x01000305)?)?);
+        self.chats.insert(chat, ChatPlace::Member { member, name, vip });
         Ok(())
     }
     /// Apply one member entry (tag 0x1317 body). Memberships already known for
@@ -788,6 +814,22 @@ impl Membership {
         }
         Ok(())
     }
+    /// Private chats started since login, announced with the chat events.
+    pub fn private_chats(&mut self, data: &[u8]) -> bool {
+        let known = self.chats.clone();
+        if let Ok(Some(root)) = records(data).and_then(|r| optional(&r, 0x134c)) {
+            for r in records(root).unwrap_or_default().iter().filter(|r| r.tag == 0x1347) {
+                drop(self.read_private_chat(r.value));
+            }
+        }
+        self.chats != known
+    }
+    pub fn open_chat(&mut self, chat: u64, member: u64) {
+        if let Some(peer) = self.peers.get(&member) {
+            let place = ChatPlace::Member { member, name: peer.name.clone(), vip: peer.vip };
+            self.chats.entry(chat).or_insert(place);
+        }
+    }
     pub fn snapshot(&mut self, data: &[u8]) -> Result<()> {
         let r = records(data)?;
         let Some(root) = optional(&r, 0x1316)? else {
@@ -798,6 +840,7 @@ impl Membership {
             match r.tag {
                 0x1315 => self.read_network(r.value)?,
                 0x1317 => self.read_peer(r.value)?,
+                0x1347 => drop(self.read_private_chat(r.value)),
                 _ => {}
             }
         }
@@ -1174,5 +1217,32 @@ mod tests {
         assert_eq!(membership.peers[&1].name, "ok");
         assert_eq!(membership.peers[&2].name, "x\u{fffd}");
         assert!(text(&[0xd8, 0x3d, 0, 1]).is_err());
+    }
+
+    /// Shape recorded at login, with other identities.
+    #[test]
+    fn learns_the_place_of_each_chat() {
+        let (network, member) = ([7u8; 16], [u64v(0x020001e1, 42), u32v(0x01000305, 0x1a000005), textv(0x03000304, "PC").unwrap()].concat());
+        let entry = [tlv(0x0d000309, &network), textv(0x03000306, "net").unwrap(), u64v(0x02000381, 100)].concat();
+        let private = [u64v(0x02000381, 200), tlv(0x1317, &member)].concat();
+        let broken = u64v(0x02000381, 300);
+        let root = [tlv(0x1315, &entry), tlv(0x1347, &private), tlv(0x1347, &broken)].concat();
+        let mut membership = Membership::default();
+        membership.snapshot(&tlv(0x1316, &root)).unwrap();
+        let id = hex::encode(network);
+        assert_eq!(
+            membership.chats,
+            BTreeMap::from([
+                (100, ChatPlace::Network { network: id.clone() }),
+                (200, ChatPlace::Member { member: 42, name: "PC".into(), vip: Ipv4Addr::new(26, 0, 0, 5) }),
+            ])
+        );
+        assert!(membership.peers.is_empty());
+        assert_eq!(
+            serde_json::to_string(&membership.chats).unwrap(),
+            format!(r#"{{"100":{{"network":"{id}"}},"200":{{"member":42,"name":"PC","vip":"26.0.0.5"}}}}"#)
+        );
+        membership.remove_network(&id);
+        assert_eq!(membership.chats.len(), 1);
     }
 }

@@ -39,6 +39,7 @@ pub enum Command {
     Join(String),
     Leave(String),
     Network(NetworkRequest),
+    Chat(crate::chat::ChatCommand),
     RetryPeers,
     RetryInterface,
     Ping {
@@ -104,6 +105,7 @@ pub struct Snapshot {
     pub networks: Vec<Network>,
     pub roles: BTreeMap<String, BTreeMap<u64, u32>>,
     pub peers: BTreeMap<u64, PeerView>,
+    #[serde(default)] pub chats: BTreeMap<u64, crate::protocol::ChatPlace>,
     pub interface_ready: bool,
     pub interface_error: Option<String>,
     pub traffic: Traffic,
@@ -116,6 +118,9 @@ pub struct Snapshot {
 }
 #[derive(Clone)]
 pub enum Update {
+    Chat(crate::chat::ChatMessage),
+    ChatHistory { chat: u64, messages: Vec<crate::chat::ChatMessage> },
+    ChatNames(Vec<(u64, String)>),
     Ping {
         peer: u64,
         id: Option<u64>,
@@ -332,6 +337,36 @@ impl ControlOutbox {
 enum PendingKind {
     Search { query: String, cursor: u64 },
     Network(Box<NetworkOperation>),
+    Chat(crate::chat::ChatCommand),
+}
+impl PendingKind {
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Search { .. } => "search",
+            Self::Network(_) => "network",
+            Self::Chat(_) => "chat",
+        }
+    }
+}
+/// Asks once for the names of authors who are no longer in the roster.
+fn ask_names(session: &mut Session, membership: &Membership, asked: &mut std::collections::BTreeSet<u64>, messages: &[crate::chat::ChatMessage]) -> Result<()> {
+    use crate::chat::Change;
+    let members = messages.iter().flat_map(|m| {
+        let target = match m.change {
+            Change::Joined { target } | Change::Left { target } => target,
+            Change::Restriction { target, .. } => Some(target),
+            _ => None,
+        };
+        [Some(m.sender), target]
+    });
+    let unknown: Vec<u64> = members
+        .flatten()
+        .filter(|m| *m != membership.own_rid && !membership.peers.contains_key(m) && asked.insert(*m))
+        .collect();
+    for (index, members) in unknown.chunks(50).enumerate() {
+        session.send(&crate::chat::names_request(index as u64 + 1, members)).context("asking member names")?;
+    }
+    Ok(())
 }
 struct Pending {
     kind: PendingKind,
@@ -407,6 +442,8 @@ fn control_loop(
         let mut next_id = 100;
         let mut sequence = 0u32;
         let mut pending: Vec<Pending> = Vec::new();
+        // Members whose names were already asked for.
+        let mut asked = std::collections::BTreeSet::new();
         let mut deferred = None;
         let mut next_join = Instant::now();
         let mut heartbeat = Instant::now();
@@ -488,6 +525,10 @@ fn control_loop(
                                 let bytes = public_list(&query, next_id, cursor)?;
                                 return Ok((PendingKind::Search { query, cursor }, bytes));
                             }
+                            Command::Chat(command) => {
+                                let bytes = command.request(next_id)?;
+                                return Ok((PendingKind::Chat(command), bytes));
+                            }
                             Command::Join(name) => NetworkRequest::public_join(name),
                             Command::Leave(network) => NetworkRequest::Leave { network },
                             Command::Network(request) => request,
@@ -505,7 +546,7 @@ fn control_loop(
                             }
                             diagnostics.event("control_operation_started", json!({
                                 "request_id": next_id,
-                                "kind": if matches!(&kind, PendingKind::Search { .. }) { "search" } else { "network" },
+                                "kind": kind.label(),
                             }));
                             pending.push(Pending {
                                 kind,
@@ -535,11 +576,14 @@ fn control_loop(
                 let expired = pending.remove(index);
                 diagnostics.event("control_operation_timeout", json!({
                     "request_id": expired.id,
-                    "kind": if matches!(&expired.kind, PendingKind::Search { .. }) { "search" } else { "network" },
+                    "kind": expired.kind.label(),
                 }));
-                if matches!(expired.kind, PendingKind::Search { .. }) {
-                    let message =
-                        "Public network search timed out. You can retry the search.".to_owned();
+                if !matches!(expired.kind, PendingKind::Network(_)) {
+                    let message = match expired.kind {
+                        PendingKind::Chat(_) => "Chat request timed out",
+                        _ => "Public network search timed out. You can retry the search.",
+                    }
+                    .to_owned();
                     outbox.push(Message::Update(match expired.client_id {
                         Some(id) => Update::CommandResult {
                             id,
@@ -579,6 +623,7 @@ fn control_loop(
             received += 1;
             last_receive = Instant::now();
             last_operation = Some(operation);
+            crate::analysis::control(operation, &data);
             match operation {
                 38 => {
                     membership
@@ -591,6 +636,31 @@ fn control_loop(
                         .changes(&data)
                         .context("decoding membership changes")?;
                     outbox.push(Message::Membership(membership.clone()));
+                }
+                crate::chat::OPERATION => {
+                    if membership.private_chats(&data) {
+                        outbox.push(Message::Membership(membership.clone()));
+                    }
+                    match crate::chat::messages(&data) {
+                        Ok(messages) => {
+                            ask_names(&mut session, &membership, &mut asked, &messages)?;
+                            for message in messages {
+                                outbox.push(Message::Update(Update::Chat(message)));
+                            }
+                        }
+                        // An unreadable message must not cost the connection.
+                        Err(e) => diagnostics.event(
+                            "chat_record_rejected",
+                            json!({"record_bytes": data.len(), "error": format!("{e:#}")}),
+                        ),
+                    }
+                    continue;
+                }
+                crate::chat::NAMES => {
+                    if let Ok(names) = crate::chat::names(&data) {
+                        outbox.push(Message::Update(Update::ChatNames(names)));
+                    }
+                    continue;
                 }
                 16 => {
                     let fields = records(&data)?;
@@ -667,6 +737,38 @@ fn control_loop(
                             }));
                         }
                         complete = Some(("Public networks updated".to_owned(), false));
+                    }
+                    PendingKind::Chat(command) if operation == crate::chat::REPLY => {
+                        // An unreadable reply must not cost the connection; the request expires.
+                        let reply = match crate::chat::Reply::read(&data) {
+                            Ok(reply) if reply.id == p.id => reply,
+                            Ok(_) => {
+                                index += 1;
+                                continue;
+                            }
+                            Err(e) => {
+                                diagnostics.event("chat_reply_rejected", json!({"record_bytes": data.len(), "error": format!("{e:#}")}));
+                                index += 1;
+                                continue;
+                            }
+                        };
+                        if reply.status != 0 {
+                            complete = Some((format!("Chat request refused (server error {})", reply.status), true));
+                        } else {
+                            if let (crate::chat::ChatCommand::Open { member }, Some(chat)) = (&*command, reply.chat) {
+                                membership.open_chat(chat, *member);
+                            }
+                            if let (crate::chat::ChatCommand::History { chat, .. }, messages) = (&*command, reply.entries.clone()) {
+                                asked.extend(reply.names.iter().map(|(member, _)| *member));
+                                outbox.push(Message::Update(Update::ChatNames(reply.names.clone())));
+                                ask_names(&mut session, &membership, &mut asked, &messages)?;
+                                outbox.push(Message::Update(Update::ChatHistory { chat: *chat, messages }));
+                            }
+                            if let Some(message) = command.change(membership.own_rid, &reply) {
+                                outbox.push(Message::Update(Update::Chat(message)));
+                            }
+                            complete = Some((reply.chat.map(|chat| chat.to_string()).unwrap_or_default(), false));
+                        }
                     }
                     PendingKind::Network(network) => {
                         let progress = network.handle(&data, &mut membership)?;
@@ -1320,6 +1422,7 @@ fn forward_peer(
         }
         let data = channel.receive()?;
         activity.last_receive = Some(Instant::now());
+        crate::analysis::tunnel(rid, &data);
         match tunnel::decode_owned(data)? {
             tunnel::OwnedPacket::Keepalive {
                 sequence,
@@ -1346,6 +1449,7 @@ fn forward_peer(
             }
             tunnel::OwnedPacket::Frames(frames) => {
                 for frame in frames {
+                    crate::analysis::frame(rid, &frame);
                     if valid_inbound(&frame, events.vip, channel.peer.vip, channel.mac) {
                         events.packet(rid, frame);
                     } else {
@@ -1392,6 +1496,7 @@ fn refresh_membership(
 ) -> Result<BTreeSet<u64>> {
     snapshot.networks = membership.networks.values().cloned().collect();
     snapshot.roles = membership.roles.clone();
+    snapshot.chats = membership.chats.clone();
     snapshot
         .peers
         .retain(|rid, _| membership.peers.contains_key(rid));
@@ -2363,6 +2468,69 @@ mod control_tests {
         }
     }
 
+    #[test]
+    fn a_chat_message_is_sent_confirmed_and_a_refusal_keeps_the_connection() {
+        use crate::chat::{Change, ChatCommand, OPERATION, REPLY};
+        let mut h = Harness::new(false);
+        for (id, status) in [(1u64, 0u32), (2, 5)] {
+            let command = ChatCommand::Send { chat: 9, text: "salut".into(), reply_to: None };
+            h.commands.send(Command::Tagged { id, command: Box::new(Command::Chat(command)) }).unwrap();
+            let sent = h.receive_operation(OPERATION);
+            let root = records(field(&records(&sent).unwrap(), 0x1348).unwrap()).unwrap();
+            let request = int64(field(&root, 0x02000340).unwrap()).unwrap();
+            let body = [u64v(0x02000381, 9), u64v(0x02000383, 77)].concat();
+            let reply = [u64v(0x02000340, request), u32v(0x010001d2, status), tlv(0x1351, &body)].concat();
+            h.remote.send(&[u32v(SERVER_OP, REPLY), tlv(0x1349, &reply)].concat()).unwrap();
+            let mut posted = false;
+            loop {
+                match h.events.recv_timeout(Duration::from_secs(3)).unwrap() {
+                    Message::Update(Update::Chat(m)) => {
+                        posted = m.id == 77 && matches!(&m.change, Change::Posted { text, .. } if text == "salut");
+                    }
+                    Message::Update(Update::CommandResult { id: done, error, .. }) => {
+                        assert_eq!((done, error), (id, status != 0));
+                        break;
+                    }
+                    Message::ControlFailed(e) => panic!("{e}"),
+                    _ => {}
+                }
+            }
+            assert_eq!(posted, status == 0);
+        }
+    }
+    #[test]
+    fn chat_history_arrives_before_its_result_and_unknown_names_are_asked() {
+        use crate::chat::{ChatCommand, NAMES, OPERATION, REPLY};
+        let mut h = Harness::new(false);
+        for id in [1u64, 2] {
+            let command = ChatCommand::History { chat: 9, message: 0, around: false };
+            h.commands.send(Command::Tagged { id, command: Box::new(Command::Chat(command)) }).unwrap();
+            let sent = h.receive_operation(OPERATION);
+            let root = records(field(&records(&sent).unwrap(), 0x1348).unwrap()).unwrap();
+            let request = int64(field(&root, 0x02000340).unwrap()).unwrap();
+            let joined = [u64v(0x02000381, 9), u32v(0x01000382, 138), u64v(0x02000383, 70 + id), u64v(0x020001e1, 5555)].concat();
+            let body = [u64v(0x02000381, 9), tlv(0x1346, &joined)].concat();
+            let reply = [u64v(0x02000340, request), u32v(0x010001d2, 0), tlv(0x1351, &body)].concat();
+            h.remote.send(&[u32v(SERVER_OP, REPLY), tlv(0x1349, &reply)].concat()).unwrap();
+            let mut found = 0;
+            loop {
+                match h.events.recv_timeout(Duration::from_secs(3)).unwrap() {
+                    Message::Update(Update::ChatHistory { chat: 9, messages }) => found = messages.len(),
+                    Message::Update(Update::CommandResult { error, .. }) => {
+                        assert!(!error && found == 1);
+                        break;
+                    }
+                    Message::ControlFailed(e) => panic!("{e}"),
+                    _ => {}
+                }
+            }
+            if id == 1 {
+                let sent = h.receive_operation(NAMES);
+                let root = records(field(&records(&sent).unwrap(), 0x1358).unwrap()).unwrap();
+                assert_eq!(int64(field(&root, 0x020001e1).unwrap()).unwrap(), 5555);
+            }
+        }
+    }
     #[test]
     fn attachment_heartbeats_continue_when_engine_event_queue_is_full() {
         let mut h = Harness::new(true);
