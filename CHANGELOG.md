@@ -8,6 +8,8 @@
   identifier, so it no longer changes with their name.
 - The chat, its switches, the power button and the rows under the pointer use the
   colors of the Windows client, in the dark and light themes.
+- The disk image opens as a small, plain window: the app, an arrow and the Applications
+  folder.
 
 ## 0.3.5 — 2026-12-31
 
