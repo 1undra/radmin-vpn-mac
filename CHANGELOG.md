@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.6 — 2026-12-31
 
 - While connecting, the window shows only the "Connecting…" badge, then "Online", as
   on Windows. The current step is in the badge's tooltip.
