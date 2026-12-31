@@ -86,12 +86,25 @@ final class RuntimeModel: ObservableObject {
     private var incoming = Data()
     private var sequence: UInt64 = 0
     private var generation = UUID()
-    /// Network the person is asked to confirm leaving, and whether that deletes it.
+    /// Network the person is asked to confirm leaving or deleting.
     @Published var departure: Departure?
     struct Departure: Identifiable {
+        /// The last administrator cannot leave, only delete.
+        enum Kind { case leave, refused, delete }
         let network: EngineNetwork
-        let deletes: Bool
-        var id: String { "\(network.id)-\(deletes)" }
+        let kind: Kind
+        var id: String { "\(network.id)-\(kind)" }
+    }
+    @Published var networkProperties: EngineNetwork?
+    /// Networks whose members this Mac neither contacts nor answers, without leaving them.
+    @Published private(set) var disabledNetworks = Set(UserDefaults.standard.stringArray(forKey: "disabledNetworks") ?? [])
+    func setNetwork(_ network: EngineNetwork, enabled: Bool) {
+        if enabled { disabledNetworks.remove(network.id) } else { disabledNetworks.insert(network.id) }
+        UserDefaults.standard.set(disabledNetworks.sorted(), forKey: "disabledNetworks")
+        ServiceLog.shared.write("Network '\(network.name)' \(enabled ? "enabled" : "disabled")")
+        guard serverConnected else { return }
+        // Reconnecting applies the choice if the engine could not take it now.
+        do { try send(["command": "disable_networks", "disabled_networks": disabledNetworks.sorted()]) } catch { reconnect() }
     }
     @Published private(set) var gameNetworks: [GameNetwork] = []
     @Published private(set) var searchPending = false
@@ -239,11 +252,11 @@ final class RuntimeModel: ObservableObject {
             switch event {
             case .joined(let member, let name, _):
                 guard let network = snapshot?.networks.first(where: { $0.name == name }) else { break }
-                let text = L("%@ присоединяется к сети", member.name)
+                let text = L("%@ присоединяется к чату", member.name)
                 Notifier.shared.post(network: network, text: text, member: MemberAvatar(id: member.rid, name: member.name))
             case .left(let member, let name):
                 guard let network = snapshot?.networks.first(where: { $0.name == name }) else { break }
-                let text = L("%@ покидает сеть", member.name)
+                let text = L("%@ покидает чат", member.name)
                 Notifier.shared.post(network: network, text: text, member: MemberAvatar(id: member.rid, name: member.name))
             case .networkLost(let network):
                 if departing.remove(network.id) == nil { Notifier.shared.post(network: network, text: L("Эта сеть вам больше недоступна")) }
@@ -270,6 +283,7 @@ final class RuntimeModel: ObservableObject {
             connectionDetail = L("Подключение к Radmin…")
             var request: [String: Any] = ["command": "connect", "name": deviceName, "force_relay": forceRelay]
             if UserDefaults.standard.string(forKey: "deviceName") != nil { request["device_name"] = deviceName }
+            if !disabledNetworks.isEmpty { request["disabled_networks"] = disabledNetworks.sorted() }
             if let proxy = ProxySettings.load().request { request["proxy"] = proxy }
             try send(request)
         } catch { failConnection(error); scheduleReconnect() }
@@ -348,18 +362,18 @@ final class RuntimeModel: ObservableObject {
             operationPending = true; operationMessage = L("Создание сети…")
         } catch { operationMessage = explain(error, during: .create) }
     }
-    /// As in the Windows client, a network is deleted when its last administrator leaves.
     func requestDeparture(from network: EngineNetwork) {
-        departure = Departure(network: network, deletes: snapshot?.isLastAdministrator(deviceRID, of: network) == true)
+        departure = Departure(network: network, kind: snapshot?.isLastAdministrator(deviceRID, of: network) == true ? .refused : .leave)
     }
     func leave(_ departure: Departure) {
         guard !operationPending else { return }
+        let deletes = departure.kind == .delete
         do {
-            networkOperation = try send(departure.deletes ? departure.network.deleteCommand : departure.network.leaveCommand)
+            networkOperation = try send(deletes ? departure.network.deleteCommand : departure.network.leaveCommand)
             networkActivity = .leave
             departing.insert(departure.network.id)
-            log(networkOperation, "Requested to \(departure.deletes ? "delete" : "leave") network '\(departure.network.name)'")
-            leavingNetwork = departure.deletes ? nil : departure.network
+            log(networkOperation, "Requested to \(deletes ? "delete" : "leave") network '\(departure.network.name)'")
+            leavingNetwork = deletes ? nil : departure.network
             operationPending = true; operationMessage = L("Выход из сети…")
         } catch { operationMessage = explain(error, during: .leave) }
     }
@@ -577,7 +591,7 @@ final class RuntimeModel: ObservableObject {
                 if current {
                     if failed, networkActivity == .leave, let network = leavingNetwork,
                        EngineFailure.classify(message, during: .leave) == .lastAdministrator {
-                        departure = Departure(network: network, deletes: true)
+                        departure = Departure(network: network, kind: .refused)
                     }
                     leavingNetwork = nil
                 }

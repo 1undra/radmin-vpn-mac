@@ -22,6 +22,7 @@ CrossOver, Rosetta, Windows services, or proprietary DLLs are required.
   deletion, emoji, joins and departures, and notifications that open the right chat.
 - Member management for administrators: remove a member, grant or revoke administrator
   rights, and restrict a member in the chat.
+- Networks can be disabled on this Mac without leaving them.
 - The VPN stays connected when the window is closed; a menu bar icon reopens it.
 - An optional HTTP proxy for the server and relay connections, and an update check.
 - Direct TCP, direct UDP, and relay transports through the [OpenRad](https://github.com/gringoestrangeiro/openrad) engine.

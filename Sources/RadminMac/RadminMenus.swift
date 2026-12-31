@@ -38,7 +38,7 @@ extension RuntimeModel {
         [MenuEntry(title: L("Скопировать IP-адрес")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(address, forType: .string) }]
     }
     func memberMenu(_ peer: EnginePeerView, in network: EngineNetwork) -> [MenuEntry] {
-        var entries = addressMenu(peer.peer.vip)
+        var entries = [MenuEntry(title: L("Написать сообщение")) { self.openChat(nil); self.openPrivateChat(peer.id) }, .separator] + addressMenu(peer.peer.vip)
         if peer.status == "Connected" {
             entries += [.separator, MenuEntry(title: "Ping") { self.ping(peer) },
                         MenuEntry(title: L("Общие папки")) { if let url = URL(string: "smb://\(peer.peer.vip)") { NSWorkspace.shared.open(url) } }]
@@ -53,8 +53,15 @@ extension RuntimeModel {
         return entries + [.separator, MenuEntry(title: L("Свойства")) { self.properties = .init(peer: peer, network: network) }]
     }
     func membershipMenu(_ network: EngineNetwork) -> [MenuEntry] {
-        [MenuEntry(title: L("Открыть чат")) { self.openChat(network.id) }, .separator,
-         MenuEntry(title: L("Выйти из сети…"), enabled: !operationPending) { self.requestDeparture(from: network) }]
+        let disabled = disabledNetworks.contains(network.id)
+        var entries = [MenuEntry(title: L("Открыть чат")) { self.openChat(network.id) }, .separator,
+                       MenuEntry(title: disabled ? L("Включить сеть") : L("Отключить сеть")) { self.setNetwork(network, enabled: disabled) },
+                       MenuEntry(title: L("Выйти из сети"), enabled: !operationPending) { self.requestDeparture(from: network) }]
+        if snapshot?.isAdministrator(deviceRID, of: network) == true {
+            entries.append(MenuEntry(title: L("Удалить сеть"), enabled: !operationPending) { self.departure = Departure(network: network, kind: .delete) })
+        }
+        return entries + [.separator, MenuEntry(title: L("Копировать имя сети")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(network.name, forType: .string) },
+                          .separator, MenuEntry(title: L("Свойства")) { self.networkProperties = network }]
     }
 }
 
@@ -72,52 +79,9 @@ struct DeviceNameField: View {
                 .onExitCommand { model.renaming = false }
                 .onChange(of: focused) { _, now in if !now { model.renaming = false } }
         } else {
-            Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(RadminColors.alias).lineLimit(1)
+            Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(RadminColors.alias).lineLimit(2).minimumScaleFactor(0.6)
                 .contentShape(Rectangle()).onTapGesture(count: 2) { model.renaming = true }.help(L("Изменить имя"))
         }
-    }
-}
-
-private struct PropertyRow: View {
-    let label: String, value: String
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(label).opacity(0.75).frame(width: 150, alignment: .leading)
-            Text(verbatim: value).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }.accessibilityElement(children: .combine)
-    }
-}
-
-struct RadminPropertiesDialog: View {
-    @ObservedObject var model: RuntimeModel
-    let selection: RuntimeModel.MemberSelection
-    let connection: (EnginePeerView) -> String
-    var body: some View {
-        let peer = model.snapshot?.peers[String(selection.peer.id)] ?? selection.peer
-        RadminDialog(title: L("Свойства"), width: 400, close: { model.properties = nil }) {
-            PropertyRow(label: L("Устройство"), value: peer.peer.name)
-            PropertyRow(label: L("Адрес"), value: peer.peer.vip)
-            PropertyRow(label: L("Идентификационный код"), value: String(peer.id))
-            PropertyRow(label: L("Сеть"), value: selection.network.name)
-            PropertyRow(label: L("Роль"), value: model.snapshot?.isAdministrator(peer.id, of: selection.network) == true ? L("Администратор") : L("Участник"))
-            PropertyRow(label: L("Подключение"), value: connection(peer))
-        } buttons: { EmptyView() }.onExitCommand { model.properties = nil }
-    }
-}
-
-struct RadminRemovalDialog: View {
-    @ObservedObject var model: RuntimeModel
-    let selection: RuntimeModel.MemberSelection
-    @Environment(\.colorScheme) private var scheme
-    var body: some View {
-        let dark = scheme == .dark
-        RadminDialog(title: L("Удалить"), width: 400, close: { model.removal = nil }) {
-            Text(L("Удалить участника «%@» из сети «%@»?", selection.peer.peer.name, selection.network.name)).fixedSize(horizontal: false, vertical: true)
-        } buttons: {
-            Button(L("Удалить")) { model.removal = nil; model.manage(selection.peer, in: selection.network, .kick) }.buttonStyle(RadminActionButton(dark: dark, dialog: true))
-            Button(L("Отмена")) { model.removal = nil }.buttonStyle(RadminActionButton(dark: dark, highlighted: true, dialog: true)).keyboardShortcut(.defaultAction)
-        }.onExitCommand { model.removal = nil }
     }
 }
 

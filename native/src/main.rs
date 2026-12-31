@@ -30,6 +30,7 @@ struct Request {
     #[serde(default)] device_name: Option<String>,
     #[serde(default)] proxy: Option<ProxyRequest>,
     #[serde(default)] enabled: bool,
+    #[serde(default)] disabled_networks: std::collections::BTreeSet<String>,
     /// 64-bit chat and message numbers travel as text.
     #[serde(default)] chat: String,
     #[serde(default)] message: String,
@@ -221,7 +222,7 @@ fn main() -> Result<()> {
                             let metrics = std::sync::Mutex::new(performance::PerformanceLog::open(&profile).ok());
                             let diagnostics = metrics.lock().ok().and_then(|log| log.as_ref().map(|log| log.diagnostics())).unwrap_or_default();
                             let options = Options { helper:Some(helper), disable_interface:request.control_only,
-                                force_relay:request.force_relay, diagnostics, ..Default::default() };
+                                force_relay:request.force_relay, disabled_networks:request.disabled_networks, diagnostics, ..Default::default() };
                             runtime::run(device, openrad::SERVER_MODULUS.to_vec(), options, rx, worker_stop.clone(), |update| {
                                 if let Update::State(state) = &update { if let Ok(mut logger) = metrics.lock() { if let Some(log) = logger.as_mut() { log.record(state); } } }
                                 report(update);
@@ -248,6 +249,10 @@ fn main() -> Result<()> {
                     phase("stopping", "Отключение");
                     if let Some(worker) = running.take() { worker.stop(); }
                     phase("stopped", "Отключено");
+                },
+                "disable_networks" => {
+                    let current = running.as_ref().context("Connect first")?;
+                    current.commands.try_send(Command::DisableNetworks(request.disabled_networks)).context("Engine command queue is full or closed")?;
                 },
                 "join" | "create" | "leave" | "delete" | "retry_interface" | "retry_peers" | "ping" | "search" | "kick" | "grant_admin" | "revoke_admin" => {
                     let current = running.as_ref().context("Connect first")?;

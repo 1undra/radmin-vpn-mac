@@ -420,6 +420,7 @@ impl Request {
             Command::RetryPeers => Self::RetryPeers,
             // Chat is only offered by the native engine.
             Command::Chat(_) => bail!("chat is not available through the daemon"),
+            Command::DisableNetworks(_) => bail!("networks cannot be disabled through the daemon"),
             Command::RetryInterface => Self::RetryInterface,
             Command::Join(name) => Self::Join {
                 name,
@@ -1267,6 +1268,7 @@ fn supervisor(
             force_relay: preferences.force_relay,
             traffic_peers: preferences.traffic_peers.clone(),
             broadcast_policy: shared.lock_state().broadcast_policy.clone(),
+            disabled_networks: Default::default(),
         };
         let started = Instant::now();
         // An internal panic must reconnect like any other engine failure. If it

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0 — 2026-12-31
+
+- Clicking a member in the chat, including yourself, opens a small profile card like on
+  Windows, with the full name, the address and the available actions. Names are no
+  longer cut in the member lists: they wrap when they are too long.
+- A network can be disabled without leaving it: this Mac then stops contacting and
+  answering its members, unless they share another enabled network. The choice is kept.
+  Other members are not told, and still see this device as online.
+- The network menu can also delete a network you administer, copy its name and show its
+  properties. The last administrator is told to delete the network instead of leaving.
+- Member properties show the identifier, the IPv6 address, the role and the channel type.
+- Confirmations, the chat menus and the start tip follow the Windows client.
+- A turning arc marks a member whose connection is being set up, and the selected
+  network is highlighted.
+
 ## 0.3.6 — 2026-12-31
 
 - While connecting, the window shows only the "Connecting…" badge, then "Online", as

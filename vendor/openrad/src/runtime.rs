@@ -41,6 +41,8 @@ pub enum Command {
     Network(NetworkRequest),
     Chat(crate::chat::ChatCommand),
     RetryPeers,
+    /// Networks, by ID, whose members are neither contacted nor answered.
+    DisableNetworks(BTreeSet<String>),
     RetryInterface,
     Ping {
         peer: u64,
@@ -209,6 +211,8 @@ pub struct Options {
     /// Permit a headless control-only session when interface setup is unavailable.
     pub disable_interface: bool,
     pub force_relay: bool,
+    /// Networks disabled from the start; see `Command::DisableNetworks`.
+    pub disabled_networks: BTreeSet<String>,
     pub diagnostics: Diagnostics,
 }
 impl Options {
@@ -1566,6 +1570,42 @@ fn refresh_membership(
     Ok(eligible)
 }
 
+/// Withholds the members met only through disabled networks. This device stays a
+/// member of those networks; one shared enabled network is enough to connect.
+fn exclude_disabled(
+    eligible: &mut BTreeSet<u64>,
+    snapshot: &mut Snapshot,
+    membership: &Membership,
+    disabled: &BTreeSet<String>,
+    own_rid: u64,
+    workers: &BTreeMap<u64, Worker>,
+) {
+    if disabled.is_empty() {
+        return;
+    }
+    eligible.retain(|rid| {
+        let reachable = membership.peers.get(rid).is_some_and(|p| {
+            p.network_ids.iter().any(|id| {
+                membership.networks.contains_key(id)
+                    && !disabled.contains(id)
+                    && membership.role(id, own_rid) != Some(0)
+                    && membership.role(id, *rid) != Some(0)
+            })
+        });
+        if !reachable {
+            if let Some(worker) = workers.get(rid) {
+                worker.cancel();
+            } else if let Some(view) = snapshot.peers.get_mut(rid) {
+                // Forget an earlier failure, whose retry is dropped, so that
+                // enabling the network connects again at once.
+                view.status = base_peer_state(&view.peer);
+                view.detail.clear();
+            }
+        }
+        reachable
+    });
+}
+
 pub fn run(
     identity: Identity,
     modulus: Vec<u8>,
@@ -1644,6 +1684,7 @@ pub fn run(
     let mut next_report = Instant::now();
     let mut membership_changed = true;
     let mut eligible = BTreeSet::new();
+    let mut disabled_networks = options.disabled_networks.clone();
     let mut forwarding_table = Arc::new(ForwardingTable::default());
     let mut retries: BTreeMap<u64, PeerRetry> = BTreeMap::new();
     let mut retry_pacer = RetryPacer::new(Instant::now());
@@ -1724,6 +1765,10 @@ pub fn run(
                     if interface_worker.is_none() {
                         attempted_interface = false;
                     }
+                }
+                Ok(Command::DisableNetworks(networks)) => {
+                    disabled_networks = networks;
+                    membership_changed = true;
                 }
                 Ok(Command::RetryPeers) => {
                     let count = request_peer_retries(
@@ -1879,6 +1924,14 @@ pub fn run(
                     &workers,
                     &diagnostics,
                 )?;
+                exclude_disabled(
+                    &mut eligible,
+                    &mut snapshot,
+                    &membership,
+                    &disabled_networks,
+                    identity.rid,
+                    &workers,
+                );
                 retries.retain(|rid, _| eligible.contains(rid));
                 forwarding_changed = true;
                 diagnostics.event("membership_updated", json!({
@@ -3507,6 +3560,46 @@ mod membership_tests {
             [(3, Ipv4Addr::new(26, 0, 0, 2))]
         );
         for w in before.into_values().chain(after.into_values()) {
+            w.join.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn disabled_networks_withhold_only_members_without_another_shared_network() {
+        let mut members = membership();
+        members.networks.insert(
+            "other".into(),
+            Network {
+                name: "other".into(),
+                network_id: "other".into(),
+            },
+        );
+        for (rid, networks) in [(3, vec!["n", "other"]), (4, vec!["n"])] {
+            let mut peer = members.peers[&2].clone();
+            peer.rid = rid;
+            peer.vip = Ipv4Addr::new(26, 0, 0, rid as u8);
+            peer.network_ids = networks.into_iter().map(String::from).collect();
+            members.peers.insert(rid, peer);
+        }
+        let workers = BTreeMap::from([(2, worker())]);
+        let mut snapshot = Snapshot::default();
+        let log = Diagnostics::default();
+        let all = refresh_membership(&mut snapshot, &members, 1, &workers, &log).unwrap();
+        assert_eq!(all, BTreeSet::from([2, 3, 4]));
+        snapshot.peers.get_mut(&4).unwrap().status = PeerState::Failed;
+
+        let mut eligible = all.clone();
+        let disabled = BTreeSet::from(["n".to_string()]);
+        exclude_disabled(&mut eligible, &mut snapshot, &members, &disabled, 1, &workers);
+        assert_eq!(eligible, BTreeSet::from([3]));
+        assert!(workers[&2].stop.load(Ordering::Relaxed));
+        // Ready to connect again when the network is enabled.
+        assert_eq!(snapshot.peers[&4].status, PeerState::Online);
+
+        let mut eligible = all.clone();
+        exclude_disabled(&mut eligible, &mut snapshot, &members, &BTreeSet::new(), 1, &workers);
+        assert_eq!(eligible, all);
+        for w in workers.into_values() {
             w.join.join().unwrap();
         }
     }

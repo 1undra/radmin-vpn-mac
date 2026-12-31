@@ -27,7 +27,10 @@ struct NativeMenuItems: View {
 @MainActor
 final class PopupMenu: ObservableObject {
     static let shared = PopupMenu()
-    static let row: CGFloat = 26, gap: CGFloat = 9, margin: CGFloat = 4
+    static let margin: CGFloat = 4
+    /// Menus of the chat have icons, taller lines and thick separators.
+    static func isChat(_ entries: [MenuEntry]) -> Bool { entries.contains { $0.symbol != nil } }
+    static func height(_ entry: MenuEntry, chat: Bool) -> CGFloat { entry.title == nil ? (chat ? 12 : 9) : (chat ? 34 : 26) }
     /// Title of the menu bar entry that is open, if any.
     @Published private(set) var owner: String?
     @Published fileprivate(set) var highlighted: Int?
@@ -72,8 +75,9 @@ final class PopupMenu: ObservableObject {
     }
     fileprivate func highlight(at y: CGFloat) {
         var top = Self.margin
+        let chat = Self.isChat(entries)
         for (index, entry) in entries.enumerated() {
-            let height = entry.title == nil ? Self.gap : Self.row
+            let height = Self.height(entry, chat: chat)
             if y >= top && y < top + height { select(entry.title != nil && entry.enabled ? index : nil); return }
             top += height
         }
@@ -126,7 +130,9 @@ private struct PopupMenuContent: View {
     let dark: Bool
     var body: some View {
         let colors = RadminColors(dark: dark)
-        let line = dark ? Color.black.opacity(0.45) : colors.fieldBorder
+        let chat = PopupMenu.isChat(entries), chatColors = ChatColors(dark: dark)
+        let line = chat ? chatColors.panel : dark ? Color.black.opacity(0.45) : colors.fieldBorder
+        let shape = RoundedRectangle(cornerRadius: chat ? 5 : 0)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
                 if let title = entry.title {
@@ -137,17 +143,17 @@ private struct PopupMenuContent: View {
                         }
                         Spacer(minLength: 0)
                         if !entry.shortcut.isEmpty { Text(verbatim: entry.shortcut).opacity(0.75).fixedSize() }
-                    }.padding(.leading, entry.symbol == nil ? 26 : 12).padding(.trailing, 18).frame(height: PopupMenu.row)
-                        .foregroundStyle(entry.danger ? Color(red: 0.90, green: 0.26, blue: 0.27) : menu.highlighted == index && dark ? .white : colors.text).opacity(entry.enabled ? 1 : 0.4)
-                        .background(menu.highlighted == index ? (dark ? RadminColors.badge : colors.selected) : .clear)
+                    }.padding(.leading, entry.symbol == nil ? 26 : 12).padding(.trailing, 18).frame(height: PopupMenu.height(entry, chat: chat))
+                        .foregroundStyle(entry.danger ? Color(rgb: 0xDA373C) : menu.highlighted == index && dark ? .white : colors.text).opacity(entry.enabled ? 1 : 0.4)
+                        .background(menu.highlighted == index ? (chat ? chatColors.hover : dark ? RadminColors.badge : colors.selected) : .clear)
                         .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityAction { menu.activate(index) }
                 } else {
-                    Rectangle().fill(line).frame(height: 1).padding(.horizontal, 6).frame(height: PopupMenu.gap)
+                    Rectangle().fill(line).frame(height: chat ? 4 : 1).padding(.horizontal, chat ? 0 : 6).frame(height: PopupMenu.height(entry, chat: chat))
                 }
             }
         }.padding(.vertical, PopupMenu.margin).font(RadminFont.text(14)).fixedSize()
-            .background(dark ? Color(red: 0.169, green: 0.239, blue: 0.314) : .white)
-            .overlay(Rectangle().strokeBorder(dark ? Color(red: 0.10, green: 0.15, blue: 0.20) : colors.fieldBorder, lineWidth: 1))
+            .background(chat ? chatColors.page : dark ? Color(red: 0.169, green: 0.239, blue: 0.314) : .white, in: shape)
+            .overlay(shape.strokeBorder(dark ? Color(red: 0.10, green: 0.15, blue: 0.20) : colors.fieldBorder, lineWidth: 1))
     }
 }
 

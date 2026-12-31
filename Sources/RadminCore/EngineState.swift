@@ -35,13 +35,35 @@ public struct EnginePeer: Codable, Sendable {
     public let name: String
     public let vip: String
     public let networkIds: Set<String>
+    /// Radmin gives every member an IPv6 address that ends with their IPv4 one.
+    public var ipv6: String? {
+        let parts = vip.split(separator: ".").compactMap { UInt16($0) }
+        guard parts.count == 4, parts.allSatisfy({ $0 < 256 }) else { return nil }
+        return "fdfd::" + String(parts[0] << 8 | parts[1], radix: 16) + ":" + String(parts[2] << 8 | parts[3], radix: 16)
+    }
 }
 public struct EnginePeerView: Codable, Sendable, Identifiable {
     public let peer: EnginePeer
     public let status: String
     public let detail: String
     public let transport: String?
+    public let endpoint: String?
     public var id: UInt64 { peer.rid }
+    /// Channel as the Windows client names it; "local" is a path inside the same home or office network.
+    public var channel: String? {
+        guard status == "Connected" else { return nil }
+        switch transport {
+        case "DirectTcp": return detail.hasSuffix("Incoming") ? "TCP/in" : "TCP/out"
+        case "DirectUdp": return endpoint.map(Self.isLocal) == true ? "UDP/local" : "UDP/nat"
+        case "Relay": return "Relay"
+        default: return nil
+        }
+    }
+    static func isLocal(_ endpoint: String) -> Bool {
+        let parts = endpoint.split(separator: ":").first?.split(separator: ".").compactMap { UInt8($0) } ?? []
+        guard parts.count == 4 else { return endpoint.lowercased().hasPrefix("[fe80:") || endpoint.lowercased().hasPrefix("[fd") }
+        return parts[0] == 10 || (parts[0] == 172 && (16...31).contains(parts[1])) || (parts[0] == 192 && parts[1] == 168) || (parts[0] == 169 && parts[1] == 254)
+    }
 }
 /// Place of a chat: a network, or a private talk with one member.
 public struct EngineChat: Codable, Equatable, Sendable {

@@ -175,23 +175,22 @@ struct RadminNetworkSheet: View {
     }
 }
 
+/// Leaving or deleting a network, or why the last administrator cannot leave.
 struct RadminDepartureDialog: View {
     @ObservedObject var model: RuntimeModel
     let departure: RuntimeModel.Departure
-    @Environment(\.colorScheme) private var scheme
     var body: some View {
-        let dark = scheme == .dark
-        RadminDialog(title: L("Выйти из сети"), width: 400, close: { model.departure = nil }) {
-            Text(L("Выйти из сети «%@»?", departure.network.name)).font(RadminFont.bold(15)).fixedSize(horizontal: false, vertical: true)
-            Text(departure.deletes ? L("Вы последний администратор. При выходе сеть будет удалена для всех участников.") : L("Для повторного входа в закрытую сеть понадобится её пароль."))
-                .fixedSize(horizontal: false, vertical: true)
-        } buttons: {
-            Button(departure.deletes ? L("Выйти и удалить сеть") : L("Выйти из сети")) { model.departure = nil; model.leave(departure) }
-                .buttonStyle(RadminActionButton(dark: dark, dialog: true))
-            // Return keeps the network: leaving, and above all deleting, needs a deliberate click.
-            Button(L("Отмена")) { model.departure = nil }.buttonStyle(RadminActionButton(dark: dark, highlighted: true, dialog: true))
-                .keyboardShortcut(.defaultAction)
-        }.onExitCommand { model.departure = nil }
+        let network = departure.network, close = { model.departure = nil }
+        switch departure.kind {
+        case .leave: ConfirmationDialog(title: L("Выйти из сети"), question: L("Выйти из сети %@?", network.name), names: [network.name], close: close) { model.leave(departure) }
+        case .delete: ConfirmationDialog(title: L("Удалить сеть"), question: L("Удалить сеть %@?", network.name), names: [network.name], returnAccepts: false, close: close) { model.leave(departure) }
+        case .refused:
+            ConfirmationDialog(title: L("Выйти из сети"), question: L("Вы не можете покинуть сеть %@, так как являетесь последним администратором. Вместо этого вы можете удалить сеть.", network.name),
+                               names: [network.name], accept: L("Удалить сеть"), refuse: L("Отмена"), close: close) {
+                // One dialog must be gone before the next one opens.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.departure = .init(network: network, kind: .delete) }
+            }
+        }
     }
 }
 

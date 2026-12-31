@@ -40,7 +40,18 @@ struct RadminColors {
     }
     var background: Color { dark ? Color(red: 0.055, green: 0.086, blue: 0.129) : Color(red: 0.851, green: 0.918, blue: 0.965) }
     var card: Color { dark ? Color(red: 0.145, green: 0.18, blue: 0.239) : .white }
+    var disabledRow: Color { Color(rgb: dark ? 0x394958 : 0xD9D9D9) }
     var selected: Color { dark ? Color(red: 0.17, green: 0.32, blue: 0.47) : Color(red: 0.722, green: 0.867, blue: 1.000) }
+}
+
+/// Turning arc of a member whose connection is being set up.
+private struct ConnectingArc: View {
+    @State private var turning = false
+    var body: some View {
+        Circle().trim(from: 0, to: 0.72).stroke(AngularGradient(colors: [RadminColors.teal.opacity(0), RadminColors.teal], center: .center, startAngle: .zero, endAngle: .degrees(260)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            .frame(width: 11, height: 11).rotationEffect(.degrees(turning ? 360 : 0))
+            .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: turning).onAppear { turning = true }
+    }
 }
 
 struct RadminWindow: View {
@@ -140,6 +151,10 @@ private struct RadminWindowContent: View {
                         ForEach(snapshot.networks) { network in networkCard(network, snapshot: snapshot) }
                     } else {
                         if model.serverConnected {
+                            RadminGroup(title: L("Совет:")) {
+                                Text(L("Подключитесь к одной сети, чтобы играть или общаться с другом")).font(RadminFont.text(13)).foregroundStyle(colors.text)
+                                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+                            }.padding(.horizontal, 10).padding(.top, 14)
                             VStack(spacing: 9) {
                                 Button(L("Создать сеть")) { model.showCreateNetwork = true }.buttonStyle(RadminActionButton(dark: colors.dark, highlighted: true))
                                 Button(L("Присоединиться к сети")) { model.showJoinNetwork = true }.buttonStyle(RadminActionButton(dark: colors.dark))
@@ -176,27 +191,37 @@ private struct RadminWindowContent: View {
                     .onExitCommand { model.showDetails = false }
             }
             .sheet(isPresented: $model.showAbout) { RadminAboutDialog(model: model) }
-            .sheet(item: $model.properties) { RadminPropertiesDialog(model: model, selection: $0) { "\(transport($0)) · \(qualityDescription($0))" } }
-            .sheet(item: $model.removal) { RadminRemovalDialog(model: model, selection: $0) }
+            .sheet(item: $model.properties) { MemberPropertiesDialog(model: model, selection: $0) }
+            .sheet(item: $model.networkProperties) { NetworkPropertiesDialog(model: model, network: $0) }
+            .sheet(item: $model.removal) { selection in
+                let member = selection.peer, network = selection.network
+                ConfirmationDialog(title: L("Удалить"), question: L("Удалить %@ из сети %@?", member.peer.name, network.name), names: [member.peer.name, network.name], close: { model.removal = nil }) {
+                    model.manage(member, in: network, .kick)
+                }
+            }
             .sheet(item: $model.departure) { RadminDepartureDialog(model: model, departure: $0) }
     }
     private func networkCard(_ network: EngineNetwork, snapshot: EngineSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        let disabled = model.disabledNetworks.contains(network.id), row = PeerRowSelection(network: network.id, peer: 0)
+        return VStack(alignment: .leading, spacing: 3) {
             // Side by side rather than one over the other, so assistive tools reach both.
             HStack(spacing: 0) {
                 Button {
+                    selection = row
                     if !collapsed.insert(network.id).inserted { collapsed.remove(network.id) }
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: collapsed.contains(network.id) ? "arrowtriangle.right.fill" : "arrowtriangle.down.fill").font(.system(size: 8)).frame(width: 10)
-                        Text(network.name).font(RadminFont.bold(15)).lineLimit(1)
+                        Text(network.name).font(RadminFont.bold(15)).lineLimit(2).foregroundStyle(disabled ? Color(rgb: 0x8AA0B0) : colors.text)
                         Spacer(minLength: 0)
-                    }.padding(.leading, 10).padding(.top, 8).padding(.bottom, 3).contentShape(Rectangle())
+                    }.padding(.leading, 7).padding(.vertical, 3).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                     .accessibilityLabel(collapsed.contains(network.id) ? L("Развернуть сеть %@", network.name) : L("Свернуть сеть %@", network.name))
-                    .rightClickMenu { model.membershipMenu(network) }
-                ChatButton(model: model, network: network.id).padding(.trailing, 7).padding(.top, 5)
-            }
+                    .rightClickMenu { selection = row; return model.membershipMenu(network) }
+                    .accessibilityValue(disabled ? L("Сеть отключена") : "")
+                ChatButton(model: model, network: network.id).padding(.trailing, 3)
+            }.modifier(HoverFill(fill: selection == row ? colors.selected : disabled ? colors.disabledRow : nil, hover: colors.hover, shape: RoundedRectangle(cornerRadius: 12)))
+                .padding(.horizontal, 4).padding(.top, 4).help(disabled ? L("Сеть отключена") : "")
             if !collapsed.contains(network.id) {
                 let peers = snapshot.sortedPeers.filter { $0.peer.networkIds.contains(network.id) }
                 if peers.isEmpty { Text(L("Нет других участников")).font(RadminFont.text(13)).foregroundStyle(.secondary).padding(.horizontal, 24).padding(.bottom, 3) }
@@ -206,11 +231,11 @@ private struct RadminWindowContent: View {
                     } label: {
                     HStack(spacing: 5) {
                         signal(peer)
-                        Text(peer.peer.name).lineLimit(1)
+                        Text(peer.peer.name).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 3)
                         Text(peer.peer.vip).monospacedDigit().fixedSize()
-                    }.font(RadminFont.text(13)).foregroundStyle(colors.text).padding(.horizontal, 7).frame(height: 26)
-                        .modifier(HoverFill(fill: selection == PeerRowSelection(network: network.id, peer: peer.id) ? colors.selected : nil, hover: colors.hover, shape: Capsule()))
+                    }.font(RadminFont.text(13)).foregroundStyle(colors.text).opacity(disabled ? 0.5 : 1).padding(.horizontal, 7).padding(.vertical, 3).frame(minHeight: 26)
+                        .modifier(HoverFill(fill: selection == PeerRowSelection(network: network.id, peer: peer.id) ? colors.selected : nil, hover: colors.hover, shape: RoundedRectangle(cornerRadius: 13)))
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { model.ping(peer) })
@@ -227,7 +252,10 @@ private struct RadminWindowContent: View {
             }
         }.padding(.bottom, 7).background(colors.card, in: RoundedRectangle(cornerRadius: 8))
     }
-    private func signal(_ peer: EnginePeerView) -> some View {
+    @ViewBuilder private func signal(_ peer: EnginePeerView) -> some View {
+        if peer.status == "Connecting" { ConnectingArc().frame(width: 18, height: 14).accessibilityHidden(true) } else { bars(peer) }
+    }
+    private func bars(_ peer: EnginePeerView) -> some View {
         let bars = peer.status == "Connected" ? model.peerQuality[peer.id]?.bars(at: ProcessInfo.processInfo.systemUptime) ?? 0 : 0
         return HStack(alignment: .center, spacing: 1) {
             Image(systemName: "xmark").font(.system(size: 6, weight: .bold)).foregroundStyle(.secondary)

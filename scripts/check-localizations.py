@@ -11,6 +11,17 @@ cyrillic = re.compile('[\u0400-\u04ff]')
 literal = re.compile(r'"((?:\\.|[^"\\\n])*)"')
 placeholder = re.compile(r'%(?:\d+\$)?[\d.]*[@a-zA-Z]')
 unescape = lambda text: text.replace('\\n', '\n')
+
+
+def arguments(text):
+    """Placeholders in the order of their values, since a translation may reorder them (%2$@ … %1$@)."""
+    found = placeholder.findall(text)
+    numbered = sorted(item for item in found if '$' in item)
+    if numbered and [item.split('$')[0] for item in numbered] != [f'%{n}' for n in range(1, len(found) + 1)]:
+        return ['mixed or repeated numbers']
+    return ['%' + item.split('$')[1] for item in numbered] or found
+
+
 used, errors = set(), []
 for path in sorted((root / 'Sources/RadminMac').glob('*.swift')):
     for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
@@ -34,7 +45,7 @@ for language in languages:
     errors += [f'{language}: missing {key!r}' for key in sorted(used - table.keys())]
     errors += [f'{language}: unused {key!r}' for key in sorted(table.keys() - used)]
     errors += [f'{language}: placeholders differ in {key!r}' for key, value in table.items()
-               if placeholder.findall(key) != placeholder.findall(value)]
+               if arguments(key) != arguments(value)]
     if language not in ('ru', 'uk'):
         errors += [f'{language}: untranslated {key!r}' for key, value in table.items() if cyrillic.search(value)]
 if errors:

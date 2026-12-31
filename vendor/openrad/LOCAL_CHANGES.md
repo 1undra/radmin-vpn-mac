@@ -15,8 +15,9 @@ Local changes add a native utun boundary and cancellation; bounded Darwin queues
 backpressure/drop accounting, socket readiness/wake handling, portable tests,
 control-packet headroom, and setup diagnostics. Attachment failures are described
 as attachment errors, distinct from provisioning a new identity. They also add the
-chat requests, messages, history and member names (`src/chat.rs`), and the optional
-recording of unrecognized data (`src/analysis.rs`). The adapter's
+chat requests, messages, history and member names (`src/chat.rs`), the optional
+recording of unrecognized data (`src/analysis.rs`), and networks that can be disabled
+without leaving them (`Command::DisableNetworks`). The adapter's
 privileged service and credential components are in the parent project.
 
 The upstream desktop, Android, Python, documentation and packaging sources are

@@ -6,6 +6,7 @@
   "copyright": ["2026 estrangeiro", "2026 asimplestray"],
   "local_changes": [
     "src/chat.rs: new reader of the chat messages, history and member names relayed by the service and writer of the chat requests, with their calls in src/runtime.rs and the network or member of each chat in src/protocol.rs",
+    "src/runtime.rs: networks that can be disabled without leaving them, whose members are neither contacted nor answered",
     "src/analysis.rs: new opt-in local capture of unrecognized records, with its calls in src/runtime.rs and src/udp.rs",
     "src/platform/macos.rs: native utun boundary via Swift helper",
     "src/tap.rs: select macOS backend",

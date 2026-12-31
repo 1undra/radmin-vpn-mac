@@ -39,3 +39,19 @@ import Testing
     #expect(GameNetwork.list(catalog: nil).isEmpty)
     #expect(GameNetwork.list(catalog: ["unexpected"]).isEmpty)
 }
+
+@Test func memberPropertiesFollowTheWindowsClient() throws {
+    func peer(_ transport: String?, _ endpoint: String?, status: String = "Connected", detail: String = "Authenticated · Outgoing", vip: String = "26.1.2.3") throws -> EnginePeerView {
+        let optional = { (text: String?) in text.map { "\"\($0)\"" } ?? "null" }
+        return try #require(try EngineSnapshot.decode(Data(#"{"vip":null,"networks":[],"peers":{"7":{"peer":{"rid":7,"name":"PC","vip":"\#(vip)","network_ids":[]},"status":"\#(status)","detail":"\#(detail)","transport":\#(optional(transport)),"endpoint":\#(optional(endpoint))}},"interface_ready":true,"interface_error":null,"traffic":{"sent_bytes":0,"received_bytes":0,"sent_frames":0,"received_frames":0,"dropped":0},"latency_ms":0}"#.utf8)).peers["7"])
+    }
+    #expect(try peer(nil, nil).peer.ipv6 == "fdfd::1a01:203")
+    #expect(try peer(nil, nil, vip: "26.1.2").peer.ipv6 == nil)
+    #expect(try peer("DirectUdp", "192.168.1.5:4000").channel == "UDP/local")
+    #expect(try peer("DirectUdp", "172.32.0.1:4000").channel == "UDP/nat")
+    #expect(try peer("DirectUdp", nil).channel == "UDP/nat")
+    #expect(try peer("DirectTcp", nil).channel == "TCP/out")
+    #expect(try peer("DirectTcp", nil, detail: "Authenticated · Incoming").channel == "TCP/in")
+    #expect(try peer("Relay", nil).channel == "Relay")
+    #expect(try peer("Relay", nil, status: "Offline").channel == nil)
+}
