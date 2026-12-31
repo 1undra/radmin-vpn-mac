@@ -40,11 +40,9 @@
 "Тёмная" = "Tumma";
 "Автоматически" = "Automaattinen";
 "В сети" = "Verkossa";
-"Ожидание адаптера" = "Odotetaan sovitinta";
 "Не в сети" = "Ei verkossa";
 "Ошибка подключения" = "Yhteysvirhe";
 "Отключение…" = "Katkaistaan yhteyttä…";
-"Регистрация…" = "Rekisteröidään…";
 "Подключение…" = "Yhdistetään…";
 "Выход" = "Lopeta";
 "Справка" = "Ohje";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Yhdistä VPN";
 "Скопировать IP-адрес" = "Kopioi IP-osoite";
 "Повторить" = "Yritä uudelleen";
-"Ожидаем подключение…" = "Odotetaan yhteyttä…";
 "Однократная настройка адаптера" = "Sovittimen kertamääritys";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Asenna Radmin VPN:n järjestelmäapuohjelma kerran. Sen jälkeen yhdistäminen ja uudelleenyhdistäminen eivät vaadi ylläpitäjän salasanaa sovittimelle.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "Apuohjelma luo vain Radmin-sovittimen. Moottori ja avaimet pysyvät omassa käyttäjäprosessissasi.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Sovitinpalvelu kuuluu tämän Macin toiselle käyttäjälle.";
 "Что-то пошло не так. Повторите попытку." = "Jokin meni vikaan. Yritä uudelleen.";
 "Технические сведения" = "Tekniset tiedot";
-"Ожидание ответа от сетевого адаптера" = "Odottaa vastausta verkkosovittimelta";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Olet viimeinen ylläpitäjä. Jos poistut, verkko poistetaan kaikilta jäseniltä.";
 "Выйти и удалить сеть" = "Poistu ja poista verkko";
 "Сеть удалена" = "Verkko poistettu";

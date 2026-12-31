@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- While connecting, the window shows only the "Connecting…" badge, then "Online", as
+  on Windows. The current step is in the badge's tooltip.
+- Members have the same avatar color as on Windows. It depends on their Radmin
+  identifier, so it no longer changes with their name.
+- The chat, its switches, the power button and the rows under the pointer use the
+  colors of the Windows client, in the dark and light themes.
+
 ## 0.3.5 — 2026-12-31
 
 - Administrators can remove a member, and grant or revoke administrator rights, from

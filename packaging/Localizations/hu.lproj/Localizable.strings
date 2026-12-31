@@ -40,11 +40,9 @@
 "Тёмная" = "Sötét";
 "Автоматически" = "Automatikus";
 "В сети" = "Online";
-"Ожидание адаптера" = "Várakozás az adapterre";
 "Не в сети" = "Offline";
 "Ошибка подключения" = "Kapcsolódási hiba";
 "Отключение…" = "Lecsatlakozás…";
-"Регистрация…" = "Regisztrálás…";
 "Подключение…" = "Csatlakozás…";
 "Выход" = "Kilépés";
 "Справка" = "Súgó";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "VPN csatlakoztatása";
 "Скопировать IP-адрес" = "IP-cím másolása";
 "Повторить" = "Újra";
-"Ожидаем подключение…" = "Várakozás a kapcsolatra…";
 "Однократная настройка адаптера" = "Az adapter egyszeri beállítása";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Telepítse egyszer a Radmin VPN rendszersegédjét. Ezután a csatlakozáshoz és az újracsatlakozáshoz nem kell rendszergazdai jelszó az adapterhez.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "A segéd csak a Radmin-adaptert hozza létre. A motor és a kulcsok az Ön felhasználói folyamatában maradnak.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Az adapterszolgáltatás a Mac egy másik felhasználójához tartozik.";
 "Что-то пошло не так. Повторите попытку." = "Hiba történt. Próbálja újra.";
 "Технические сведения" = "Technikai részletek";
-"Ожидание ответа от сетевого адаптера" = "Válaszra vár a hálózati adaptertől";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Ön az utolsó rendszergazda. Ha kilép, a hálózat minden tag számára törlődik.";
 "Выйти и удалить сеть" = "Kilépés és a hálózat törlése";
 "Сеть удалена" = "Hálózat törölve";

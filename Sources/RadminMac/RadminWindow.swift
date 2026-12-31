@@ -9,8 +9,14 @@ enum RadminAppearance: String, CaseIterable {
     var scheme: ColorScheme? { switch self { case .light: .light; case .dark: .dark; case .system: nil } }
 }
 
+extension Color {
+    init(rgb: UInt32) { self.init(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255) }
+}
+
 struct RadminColors {
     let dark: Bool
+    var hover: Color { Color(rgb: dark ? 0x2F3F4E : 0xDEEFFF) }
+    static let alias = Color(rgb: 0x40A2B5)
     static let crowded = Color(red: 1.000, green: 0.310, blue: 0.310)
     static let badge = Color(red: 0.227, green: 0.459, blue: 0.686)
     var tab: Color { dark ? card : Color(red: 0.941, green: 0.976, blue: 1.000) }
@@ -27,9 +33,10 @@ struct RadminColors {
     var panel: Color { dark ? Color(red: 0.094, green: 0.145, blue: 0.200) : Color(red: 0.824, green: 0.902, blue: 0.957) }
     var powerRing: Color { dark ? Color(red: 0.757, green: 0.882, blue: 0.937) : Color(red: 0.953, green: 0.976, blue: 0.988) }
     var powerEdge: Color { dark ? Color(red: 0.420, green: 0.471, blue: 0.525) : Color(red: 0.851, green: 0.918, blue: 0.965) }
-    func power(on: Bool) -> [Color] {
+    func power(on: Bool, hovered: Bool = false) -> [Color] {
+        if on, dark { return hovered ? [Color(rgb: 0x5CD2EF), Color(rgb: 0x16BADA)] : [Color(rgb: 0x44D2ED), Color(rgb: 0x20A5BD)] }
         if !on { return [Color(red: 0.886, green: 0.549, blue: 0.471), Color(red: 0.788, green: 0.376, blue: 0.275)] }
-        return dark ? [Color(red: 0.165, green: 0.694, blue: 0.792), Color(red: 0.145, green: 0.671, blue: 0.769)] : [Color(red: 0.431, green: 0.847, blue: 0.922), Color(red: 0.325, green: 0.804, blue: 0.894)]
+        return [Color(red: 0.431, green: 0.847, blue: 0.922), Color(red: 0.325, green: 0.804, blue: 0.894)]
     }
     var background: Color { dark ? Color(red: 0.055, green: 0.086, blue: 0.129) : Color(red: 0.851, green: 0.918, blue: 0.965) }
     var card: Color { dark ? Color(red: 0.145, green: 0.18, blue: 0.239) : .white }
@@ -58,15 +65,16 @@ private struct RadminWindowContent: View {
     @Environment(\.colorScheme) private var scheme
     @State private var collapsed: Set<String> = []
     @State private var selection: PeerRowSelection?
+    @State private var powerHovered = false
+    @Environment(\.controlActiveState) private var active
     private var colors: RadminColors { RadminColors(dark: scheme == .dark) }
     private var address: String { model.snapshot?.vip ?? model.lastAddress ?? "—" }
     private var status: String {
-        if model.serverConnected { return model.snapshot?.interfaceReady == true ? L("В сети") : L("Ожидание адаптера") }
+        if model.serverConnected, model.snapshot?.interfaceReady == true { return L("В сети") }
         switch model.phase {
         case "stopped": return L("Не в сети")
         case "error": return L("Ошибка подключения")
         case "stopping": return L("Отключение…")
-        case "provisioning": return L("Регистрация…")
         default: return L("Подключение…")
         }
     }
@@ -79,7 +87,7 @@ private struct RadminWindowContent: View {
                 MenuTitle(title: L("Справка")) { model.helpMenu }
                 Spacer(minLength: 0)
                 ChatButton(model: model).padding(.trailing, -6)
-            }.font(RadminFont.text(15)).foregroundStyle(colors.text).lineLimit(1).padding(.leading, 10).padding(.trailing, 15).frame(height: 35)
+            }.font(RadminFont.text(15)).foregroundStyle(active == .inactive ? Color(white: 0.565) : colors.text).lineLimit(1).padding(.leading, 10).padding(.trailing, 15).frame(height: 35)
 
             HStack(spacing: 6) {
                 Button(action: power) {
@@ -87,20 +95,22 @@ private struct RadminWindowContent: View {
                         Image(systemName: "power").font(.system(size: 18, weight: .heavy))
                         if model.active { Text("ON").font(RadminFont.bold(14)) }
                     }.foregroundStyle(.white).frame(width: 68, height: 68)
-                        .background { Circle().fill(RadialGradient(colors: colors.power(on: model.active), center: .center, startRadius: 0, endRadius: 34)) }
+                        .background { Circle().fill(RadialGradient(colors: colors.power(on: model.active, hovered: powerHovered), center: .center, startRadius: 0, endRadius: 34)) }
                         .padding(2.5).background(Circle().fill(colors.powerRing))
                         .padding(3).background(Circle().fill(colors.powerEdge))
-                }.buttonStyle(.plain).disabled(model.engineURL == nil || model.phase == "stopping")
+                }.buttonStyle(.plain).onHover { powerHovered = $0 }.disabled(model.engineURL == nil || model.phase == "stopping")
                     .accessibilityLabel(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                     .help(model.active ? L("Отключить VPN") : L("Подключить VPN"))
                 VStack(alignment: .leading, spacing: 3) {
                     DeviceNameField(model: model)
                     Text(address).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(colors.text).textSelection(.enabled)
                         .rightClickMenu { model.addressMenu(address) }
-                    Text(status).font(.custom("Tahoma-Bold", size: 15)).lineLimit(1)
+                    Text(status).font(.custom("Tahoma-Bold", size: 15)).lineLimit(1).minimumScaleFactor(0.75)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9).frame(height: 22)
                         .background(colors.pill, in: Capsule())
+                        // As on Windows, the badge alone tells the progress; the step is in its tooltip.
+                        .help(model.connectionDetail)
                 }
                 Spacer(minLength: 0)
             }.padding(.horizontal, 9).frame(maxWidth: .infinity, alignment: .leading).frame(height: 97)
@@ -120,12 +130,6 @@ private struct RadminWindowContent: View {
                     Spacer(minLength: 0)
                     Button(L("Повторить")) { model.retryInterface() }.buttonStyle(RadminActionButton(dark: colors.dark, dialog: true))
                 }.font(RadminFont.text(12)).padding(10)
-            } else if model.active && model.snapshot?.interfaceReady != true {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.mini)
-                    Text(model.snapshot == nil ? model.connectionDetail : L("Ожидание ответа от сетевого адаптера")).lineLimit(2)
-                    Spacer(minLength: 0)
-                }.font(RadminFont.text(12)).foregroundStyle(.secondary).padding(10)
             } else if model.phase == "error" {
                 Text(model.connectionDetail).font(RadminFont.text(13)).foregroundStyle(.red).textSelection(.enabled).padding(10)
             }
@@ -143,10 +147,6 @@ private struct RadminWindowContent: View {
                                 .background(colors.panel, in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(colors.dark ? Color.black : .white, lineWidth: 2))
                                 .frame(maxWidth: .infinity).padding(.top, 42)
-                        } else if model.active {
-                            Text(L("Ожидаем подключение…"))
-                                .font(.custom("Tahoma", size: 13)).foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 60)
                         }
                     }
                 }.padding(.horizontal, 10).padding(.bottom, 10)
@@ -210,7 +210,7 @@ private struct RadminWindowContent: View {
                         Spacer(minLength: 3)
                         Text(peer.peer.vip).monospacedDigit().fixedSize()
                     }.font(RadminFont.text(13)).foregroundStyle(colors.text).padding(.horizontal, 7).frame(height: 26)
-                        .background(selection == PeerRowSelection(network: network.id, peer: peer.id) ? colors.selected : .clear, in: Capsule())
+                        .modifier(HoverFill(fill: selection == PeerRowSelection(network: network.id, peer: peer.id) ? colors.selected : nil, hover: colors.hover, shape: Capsule()))
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { model.ping(peer) })

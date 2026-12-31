@@ -40,11 +40,9 @@
 "Тёмная" = "Mörkt";
 "Автоматически" = "Automatiskt";
 "В сети" = "Online";
-"Ожидание адаптера" = "Väntar på adaptern";
 "Не в сети" = "Offline";
 "Ошибка подключения" = "Anslutningsfel";
 "Отключение…" = "Kopplar från…";
-"Регистрация…" = "Registrerar…";
 "Подключение…" = "Ansluter…";
 "Выход" = "Avsluta";
 "Справка" = "Hjälp";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Anslut VPN";
 "Скопировать IP-адрес" = "Kopiera IP-adress";
 "Повторить" = "Försök igen";
-"Ожидаем подключение…" = "Väntar på anslutning…";
 "Однократная настройка адаптера" = "Engångskonfiguration av adaptern";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Installera Radmin VPN:s systemhjälpprogram en gång. Därefter kräver anslutning och återanslutning inte administratörslösenordet för adaptern.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "Hjälpprogrammet skapar bara Radmin-adaptern. Motorn och nycklarna stannar i din användarprocess.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Adaptertjänsten tillhör en annan användare på den här datorn.";
 "Что-то пошло не так. Повторите попытку." = "Något gick fel. Försök igen.";
 "Технические сведения" = "Tekniska detaljer";
-"Ожидание ответа от сетевого адаптера" = "Väntar på svar från nätverkskortet";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Du är den sista administratören. Om du lämnar nätverket raderas det för alla medlemmar.";
 "Выйти и удалить сеть" = "Lämna och radera nätverket";
 "Сеть удалена" = "Nätverket har raderats";

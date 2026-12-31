@@ -240,11 +240,11 @@ final class RuntimeModel: ObservableObject {
             case .joined(let member, let name, _):
                 guard let network = snapshot?.networks.first(where: { $0.name == name }) else { break }
                 let text = L("%@ присоединяется к сети", member.name)
-                Notifier.shared.post(network: network, text: text, member: member.name)
+                Notifier.shared.post(network: network, text: text, member: MemberAvatar(id: member.rid, name: member.name))
             case .left(let member, let name):
                 guard let network = snapshot?.networks.first(where: { $0.name == name }) else { break }
                 let text = L("%@ покидает сеть", member.name)
-                Notifier.shared.post(network: network, text: text, member: member.name)
+                Notifier.shared.post(network: network, text: text, member: MemberAvatar(id: member.rid, name: member.name))
             case .networkLost(let network):
                 if departing.remove(network.id) == nil { Notifier.shared.post(network: network, text: L("Эта сеть вам больше недоступна")) }
             default: break
@@ -625,7 +625,7 @@ final class RuntimeModel: ObservableObject {
                 guard let entry = chat.receive(event, snapshot: snapshot, own: deviceRID, ownName: deviceName),
                       let message = entry.message, message.sender != deviceRID, visibleChat != entry.conversation else { break }
                 let title = snapshot?.networks.first { $0.id == entry.conversation }?.name ?? message.name
-                Notifier.shared.post(conversation: entry.conversation, title: title, text: title == message.name ? message.text : "\(message.name) : \(message.text)", member: message.name)
+                Notifier.shared.post(conversation: entry.conversation, title: title, text: title == message.name ? message.text : "\(message.name) : \(message.text)", member: MemberAvatar(id: message.sender, name: message.name))
             case "operation":
                 let message = event["message"] as? String ?? ""
                 operationMessage = event["error"] as? Bool == true ? explain(message, during: .other) : localizedEngineMessage(message)

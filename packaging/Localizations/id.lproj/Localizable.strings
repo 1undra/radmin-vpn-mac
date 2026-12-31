@@ -40,11 +40,9 @@
 "Тёмная" = "Gelap";
 "Автоматически" = "Otomatis";
 "В сети" = "Online";
-"Ожидание адаптера" = "Menunggu adaptor";
 "Не в сети" = "Offline";
 "Ошибка подключения" = "Kesalahan koneksi";
 "Отключение…" = "Memutuskan…";
-"Регистрация…" = "Mendaftarkan…";
 "Подключение…" = "Menghubungkan…";
 "Выход" = "Keluar";
 "Справка" = "Bantuan";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Hubungkan VPN";
 "Скопировать IP-адрес" = "Salin Alamat IP";
 "Повторить" = "Coba Lagi";
-"Ожидаем подключение…" = "Menunggu koneksi…";
 "Однократная настройка адаптера" = "Pengaturan adaptor satu kali";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Instal pembantu sistem Radmin VPN satu kali. Setelah itu, menghubungkan dan menghubungkan ulang tidak memerlukan kata sandi administrator untuk adaptor.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "Pembantu hanya membuat adaptor Radmin. Mesin dan kunci tetap berada di proses pengguna Anda.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Layanan adaptor milik pengguna lain di Mac ini.";
 "Что-то пошло не так. Повторите попытку." = "Terjadi masalah. Coba lagi.";
 "Технические сведения" = "Detail teknis";
-"Ожидание ответа от сетевого адаптера" = "Menunggu respons dari adaptor jaringan";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Anda adalah administrator terakhir. Jika Anda keluar, jaringan akan dihapus untuk semua anggota.";
 "Выйти и удалить сеть" = "Keluar dan hapus jaringan";
 "Сеть удалена" = "Jaringan dihapus";

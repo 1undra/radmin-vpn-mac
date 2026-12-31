@@ -72,7 +72,7 @@ struct DeviceNameField: View {
                 .onExitCommand { model.renaming = false }
                 .onChange(of: focused) { _, now in if !now { model.renaming = false } }
         } else {
-            Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(Color(red: 0.247, green: 0.635, blue: 0.710)).lineLimit(1)
+            Text(model.deviceName).font(.custom("Tahoma-Bold", size: 17)).foregroundStyle(RadminColors.alias).lineLimit(1)
                 .contentShape(Rectangle()).onTapGesture(count: 2) { model.renaming = true }.help(L("Изменить имя"))
         }
     }

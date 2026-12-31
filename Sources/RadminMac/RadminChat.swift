@@ -5,11 +5,29 @@ import RadminCore
 
 let chatWindowID = "chat"
 
-/// Round initial of a member, with the same color everywhere.
-enum MemberAvatar {
-    static func hue(_ name: String) -> Double { Double(name.unicodeScalars.reduce(UInt32(7)) { ($0 &* 31) &+ $1.value } % 360) / 360 }
-    static func initial(_ name: String) -> String { String(name.prefix(1)).uppercased() }
-    static let saturation = 0.55, brightness = 0.62
+/// Round initial of a member, with the color the Windows client gives them.
+struct MemberAvatar {
+    let id: UInt64, name: String
+    var initial: String { String(name.prefix(1)).uppercased() }
+    var color: Color { Color(rgb: AvatarColor.rgb(of: id)) }
+}
+
+/// Colors of the Windows chat, which differ a little from those of the main window.
+private struct ChatColors {
+    let dark: Bool
+    var page: Color { Color(rgb: dark ? 0x182533 : 0xD9EAF5) }
+    var panel: Color { Color(rgb: dark ? 0x252E3D : 0xF0F9FF) }
+    var text: Color { Color(rgb: dark ? 0xFFFFF3 : 0x222222) }
+    var message: Color { Color(rgb: dark ? 0xF2F3F4 : 0x2E3338) }
+    var secondary: Color { Color(rgb: dark ? 0xB0B2B5 : 0x4E5058) }
+    var pending: Color { Color(rgb: dark ? 0x706E6E : 0xB0B0B0) }
+    var selected: Color { Color(rgb: dark ? 0x2B5278 : 0xB9DEFF) }
+    var hover: Color { Color(rgb: dark ? 0x2F3F4E : 0xDEEFFF) }
+    var messageHover: Color { Color(rgb: dark ? 0x141F2B : 0xB5C3CC) }
+    var accent: Color { Color(rgb: dark ? 0x4082BC : 0x40A7E3) }
+    var restricted: Color { Color(rgb: dark ? 0xD80A07 : 0xF3100C) }
+    var line: Color { Color(rgb: dark ? 0x303236 : 0xC7C9CC) }
+    static let new = Color(rgb: 0xDA373C)
 }
 
 /// Bubble of the Windows client: round, small tail at the bottom left, three dots cut out.
@@ -42,11 +60,12 @@ struct ChatButton: View {
 }
 
 struct MemberCircle: View {
-    let name: String
-    var size: CGFloat = 34
+    let id: UInt64, name: String
+    var size: CGFloat = 35
     var body: some View {
-        Text(MemberAvatar.initial(name)).font(RadminFont.bold(size / 2)).foregroundStyle(.white).frame(width: size, height: size)
-            .background(Color(hue: MemberAvatar.hue(name), saturation: MemberAvatar.saturation, brightness: MemberAvatar.brightness), in: Circle())
+        let avatar = MemberAvatar(id: id, name: name)
+        Text(verbatim: avatar.initial).font(.system(size: size / 2, weight: .medium)).foregroundStyle(.white).frame(width: size, height: size)
+            .background(avatar.color, in: Circle())
     }
 }
 
@@ -85,20 +104,19 @@ struct RadminChatWindow: View {
     }
     private var selected: Conversation? { conversations.first { $0.id == model.chatNetwork } }
     private var network: EngineNetwork? { networks.first { $0.id == model.chatNetwork } }
-    /// Slightly lighter than the window, as in the Windows client.
-    private var page: Color { colors.dark ? Color(red: 0.094, green: 0.145, blue: 0.200) : colors.background }
+    private var chat: ChatColors { ChatColors(dark: scheme == .dark) }
     var body: some View {
         VStack(spacing: 0) {
             WindowBar(title: "RadminVPN Chat", resizable: true)
             panes
         }.sheet(item: $profile) { profileDialog($0) }.sheet(item: $blocking) { blockingDialog($0) }.sheet(item: $deleting) { deletionDialog($0) }
-            .background(page).onDisappear { model.visibleChat = nil }.frame(minWidth: 720, minHeight: 420).ignoresSafeArea(.container, edges: .top)
+            .background(chat.page).onDisappear { model.visibleChat = nil }.frame(minWidth: 720, minHeight: 420).ignoresSafeArea(.container, edges: .top)
             .preferredColorScheme(RadminAppearance(rawValue: appearance)?.scheme).tint(RadminColors.teal)
             .environment(\.layoutDirection, InterfaceLanguage.direction)
     }
     @ViewBuilder private var panes: some View {
         if model.snapshot == nil {
-            Text(L("Radmin VPN не в сети")).font(RadminFont.text(21)).foregroundStyle(colors.text).multilineTextAlignment(.center)
+            Text(L("Radmin VPN не в сети")).font(RadminFont.text(21)).foregroundStyle(chat.text).multilineTextAlignment(.center)
                 .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else { chats }
     }
@@ -115,7 +133,7 @@ struct RadminChatWindow: View {
                 Text(L("Выберите чат, чтобы начать общение")).font(RadminFont.text(19)).multilineTextAlignment(.center)
                     .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }.padding(6).font(RadminFont.text(14)).foregroundStyle(colors.text)
+        }.padding(6).font(RadminFont.text(14)).foregroundStyle(chat.text)
     }
     private var list: some View {
         ScrollView {
@@ -124,13 +142,13 @@ struct RadminChatWindow: View {
                 section(L("Групповые чаты"), $expanded, all.filter { $0.partner == nil })
                 if !privates.isEmpty { section(L("Личные"), $privateExpanded, privates) }
             }
-        }.frame(maxHeight: .infinity, alignment: .top).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+        }.frame(maxHeight: .infinity, alignment: .top).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
     }
     @ViewBuilder private func section(_ title: String, _ expanded: Binding<Bool>, _ items: [Conversation]) -> some View {
         Button { expanded.wrappedValue.toggle() } label: {
             HStack(spacing: 7) {
                 Image(systemName: expanded.wrappedValue ? "chevron.down" : "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(RadminColors.teal).frame(width: 14)
-                Text(title).lineLimit(1).opacity(0.8)
+                Text(title).lineLimit(1).foregroundStyle(chat.secondary)
                 Spacer(minLength: 0)
             }.padding(.horizontal, 8).frame(height: 32).contentShape(Rectangle())
         }.buttonStyle(.plain)
@@ -138,12 +156,12 @@ struct RadminChatWindow: View {
             ForEach(items) { item in
                 Button { model.chatNetwork = item.id } label: {
                     HStack(spacing: 11) {
-                        if let partner = item.partner { MemberCircle(name: partner.name, size: 28).overlay(alignment: .bottomTrailing) { dot(partner) } }
+                        if let partner = item.partner { MemberCircle(id: partner.id, name: partner.name, size: 28).overlay(alignment: .bottomTrailing) { dot(partner) } }
                         else { IconView(.chats, size: 22).opacity(0.75) }
-                        Text(verbatim: item.name).font(RadminFont.text(14)).lineLimit(1)
+                        Text(verbatim: item.name).font(RadminFont.text(14)).lineLimit(1).foregroundStyle(item.id == selected?.id ? chat.text : chat.secondary)
                         Spacer(minLength: 0)
                     }.padding(.horizontal, 12).frame(height: 40).contentShape(Rectangle())
-                        .background(item.id == selected?.id ? colors.selected : .clear)
+                        .modifier(HoverFill(fill: item.id == selected?.id ? chat.selected : nil, hover: chat.hover, shape: Rectangle()))
                 }.buttonStyle(.plain).accessibilityAddTraits(item.id == selected?.id ? .isSelected : [])
                     .rightClickMenu {
                         let on = notifications(item.id).wrappedValue
@@ -159,14 +177,14 @@ struct RadminChatWindow: View {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(selected.name).font(RadminFont.text(15)).lineLimit(1)
-                    if let network { Text(L("Участники: %d", members(network).count)).font(RadminFont.text(12)).opacity(0.75) }
-                    else if let partner = selected.partner { Text(partner.online ? L("В сети") : L("Не в сети")).font(RadminFont.text(12)).opacity(0.75) }
+                    if let network { Text(L("Участники: %d", members(network).count)).font(RadminFont.text(12)).foregroundStyle(chat.secondary) }
+                    else if let partner = selected.partner { Text(partner.online ? L("В сети") : L("Не в сети")).font(RadminFont.text(12)).foregroundStyle(chat.secondary) }
                 }
                 Spacer(minLength: 0)
                 Button { showMembers.toggle() } label: {
-                    IconView(showMembers ? .hidePanel : .showPanel, size: 20).foregroundStyle(colors.fieldFocus).frame(width: 30, height: 30).contentShape(Rectangle())
+                    IconView(showMembers ? .hidePanel : .showPanel, size: 20).foregroundStyle(chat.accent).frame(width: 30, height: 30).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(network.map { L("Участники: %d", members($0).count) } ?? L("Профиль"))
-            }.padding(.horizontal, 14).frame(height: 44).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+            }.padding(.horizontal, 14).frame(height: 44).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
             ScrollViewReader { scroll in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -177,7 +195,7 @@ struct RadminChatWindow: View {
                         }
                         // Grey until the server confirms, as on Windows.
                         ForEach(model.chatRequests.filter { $0.conversation == selected.id && $0.text != nil }) { request in
-                            Text(verbatim: request.text ?? "").opacity(0.45).padding(.leading, 54).padding(.top, 5)
+                            Text(verbatim: request.text ?? "").foregroundStyle(chat.pending).padding(.leading, 54).padding(.top, 5)
                         }
                     }.padding(14)
                 }.coordinateSpace(name: "chat").defaultScrollAnchor(.bottom)
@@ -225,9 +243,9 @@ struct RadminChatWindow: View {
     }
     private var newMark: some View {
         HStack(spacing: 0) {
-            Rectangle().fill(colors.text.opacity(0.45)).frame(height: 1)
+            Rectangle().fill(ChatColors.new).frame(height: 1)
             Text(L("НОВОЕ")).font(RadminFont.bold(9)).foregroundStyle(.white).padding(.leading, 9).padding(.trailing, 4).frame(height: 14)
-                .background(Self.danger, in: UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 7, bottomTrailingRadius: 2, topTrailingRadius: 2))
+                .background(ChatColors.new, in: UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 7, bottomTrailingRadius: 2, topTrailingRadius: 2))
         }.padding(.top, 8)
     }
     private func eventText(_ event: ChatEvent) -> String {
@@ -248,7 +266,7 @@ struct RadminChatWindow: View {
             if let failure = model.chatFailure, failure.conversation == nil || failure.conversation == selected.id {
                 context(nil, title: L("Сервер не выполнил запрос. Повторите попытку."), text: nil, color: Self.danger) { model.chatFailure = nil }
             }
-            if let message = editing?.message { context(.pencil, title: L("Изменить сообщение"), text: message.text, color: colors.fieldFocus) { stopEditing() } }
+            if let message = editing?.message { context(.pencil, title: L("Изменить сообщение"), text: message.text, color: chat.accent) { stopEditing() } }
             else if let message = answering?.message { context(.reply, title: L("Ответ для %@", message.name), text: message.text, color: nil) { answering = nil } }
             HStack(alignment: .bottom, spacing: 10) {
                 if restricted { Text(L("Администратор запретил вам писать в этот чат")).lineLimit(2).opacity(0.6).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading) }
@@ -257,13 +275,13 @@ struct RadminChatWindow: View {
                         .textFieldStyle(.plain).font(RadminFont.text(15)).lineLimit(1...6).focused($typing).padding(.vertical, 3)
                         .onSubmit { submit(selected) }
                         .onExitCommand { answering = nil; stopEditing(); showEmoji = false }
-                    if draft.wrappedValue.utf16.count > 3800 { Text(verbatim: "\(4000 - draft.wrappedValue.utf16.count)").font(RadminFont.text(11)).foregroundStyle(draft.wrappedValue.utf16.count > 4000 ? Self.danger : colors.text).frame(height: 24) }
+                    if draft.wrappedValue.utf16.count > 3800 { Text(verbatim: "\(4000 - draft.wrappedValue.utf16.count)").font(RadminFont.text(11)).foregroundStyle(draft.wrappedValue.utf16.count > 4000 ? Self.danger : chat.text).frame(height: 24) }
                     Button { showEmoji.toggle() } label: { Text(verbatim: "😀").font(.system(size: 21)).grayscale(showEmoji ? 0 : 1).frame(width: 26, height: 24).contentShape(Rectangle()) }
                         .buttonStyle(.plain).accessibilityLabel(L("Эмодзи"))
-                    Button { submit(selected) } label: { IconView(.send, size: 22).foregroundStyle(colors.fieldFocus).opacity(ready ? 1 : 0.35).frame(width: 26, height: 24).contentShape(Rectangle()) }
+                    Button { submit(selected) } label: { IconView(.send, size: 22).foregroundStyle(chat.accent).opacity(ready ? 1 : 0.35).frame(width: 26, height: 24).contentShape(Rectangle()) }
                         .buttonStyle(.plain).disabled(!ready).accessibilityLabel(L("Отправить"))
                 }
-            }.padding(.horizontal, 13).padding(.vertical, 9).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+            }.padding(.horizontal, 13).padding(.vertical, 9).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
         }.overlay(alignment: .top) {
             Color.clear.frame(height: 0).overlay(alignment: .bottomTrailing) {
                 if showEmoji && !restricted { EmojiPanel { drafts[selected.id, default: ""] += $0; typing = true }.padding(.bottom, 4) }
@@ -274,12 +292,12 @@ struct RadminChatWindow: View {
         HStack(spacing: 11) {
             if let icon { IconView(icon, size: 18) }
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: title).foregroundStyle(color ?? colors.text)
+                Text(verbatim: title).foregroundStyle(color ?? chat.text)
                 if let text { Text(verbatim: text).lineLimit(1).opacity(0.75) }
             }.font(RadminFont.text(13))
             Spacer(minLength: 0)
             Button(action: close) { Image(systemName: "xmark").font(.system(size: 12)).frame(width: 24, height: 24).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel(L("Отмена"))
-        }.padding(.horizontal, 11).padding(.vertical, 6).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+        }.padding(.horizontal, 11).padding(.vertical, 6).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
     }
     /// The field accepts the focus only once it is in the window.
     private func focusField() { Task { try? await Task.sleep(for: .milliseconds(100)); typing = true } }
@@ -317,7 +335,7 @@ struct RadminChatWindow: View {
             tool(.reply, L("Ответить")) { stopEditing(); answering = entry; typing = true }
             if message.sender == model.deviceRID { tool(.pencil, L("Изменить")) { edit(entry) } }
             tool(.more, L("Меню")) { PopupMenu.shared.open(actions(entry, message), at: NSEvent.mouseLocation, dark: colors.dark) }
-        }.background(colors.card, in: RoundedRectangle(cornerRadius: 3)).shadow(color: .black.opacity(0.3), radius: 2)
+        }.background(chat.panel, in: RoundedRectangle(cornerRadius: 3)).shadow(color: .black.opacity(0.3), radius: 2)
     }
     private func tool(_ icon: RadminIcon, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { IconView(icon, size: 14).frame(width: 27, height: 22).contentShape(Rectangle()) }.buttonStyle(.plain).help(label).accessibilityLabel(label)
@@ -345,14 +363,14 @@ struct RadminChatWindow: View {
             HStack(alignment: .top, spacing: 14) {
                 if grouped {
                     Text(entry.date.formatted(date: .omitted, time: .shortened)).font(RadminFont.text(11)).lineLimit(1).minimumScaleFactor(0.7)
-                        .opacity(hovered == entry.id ? 0.6 : 0).frame(width: 40, alignment: .trailing).padding(.top, 2).accessibilityHidden(true)
-                } else { MemberCircle(name: name, size: 40) }
+                        .foregroundStyle(Color(rgb: 0xA9A9A9)).opacity(hovered == entry.id ? 1 : 0).frame(width: 40, alignment: .trailing).padding(.top, 2).accessibilityHidden(true)
+                } else { MemberCircle(id: message.sender, name: name, size: 40) }
                 VStack(alignment: .leading, spacing: 4) {
                     if !grouped {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(name).font(RadminFont.bold(14)).lineLimit(1)
-                                .foregroundStyle(Color(hue: MemberAvatar.hue(name), saturation: MemberAvatar.saturation, brightness: colors.dark ? 0.85 : 0.5))
-                            Text(stamp(entry.date)).font(RadminFont.text(11)).opacity(0.7)
+                                .foregroundStyle(MemberAvatar(id: message.sender, name: name).color)
+                            Text(stamp(entry.date)).font(.custom("Arial", size: 11)).foregroundStyle(chat.secondary)
                         }
                     }
                     // Verbatim: text from the network must not become links or formatting.
@@ -360,19 +378,19 @@ struct RadminChatWindow: View {
                         HStack(spacing: 5) {
                             IconView(.quote, size: 13).opacity(0.6)
                             if let answered {
-                                MemberCircle(name: answered.name, size: 14)
+                                MemberCircle(id: answered.sender, name: answered.name, size: 14)
                                 Text(verbatim: answered.name).font(RadminFont.bold(12))
                                 Text(verbatim: answered.text)
                             } else { Text(verbatim: "…") }
                         }.font(RadminFont.text(12)).lineLimit(1).opacity(0.75)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(verbatim: message.text).font(isEmoji(message.text) ? .system(size: 40) : RadminFont.text(14)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: message.text).font(isEmoji(message.text) ? .system(size: 40) : RadminFont.text(14)).foregroundStyle(chat.message).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         if let edited = message.edited { Text(verbatim: "(" + L("изменено") + ")").font(RadminFont.text(11)).opacity(0.5).help(edited.formatted(date: .complete, time: .standard)) }
                     }
                 }
                 Spacer(minLength: 0)
-            }.padding(.top, grouped ? 5 : 12).background(hovered == entry.id ? Color.black.opacity(0.12) : .clear).contentShape(Rectangle())
+            }.padding(.top, grouped ? 5 : 12).background(hovered == entry.id ? chat.messageHover : .clear).contentShape(Rectangle())
                 .rightClickMenu { actions(entry, message) }
                 .accessibilityElement(children: .combine)
                 .overlay(alignment: .topTrailing) { if hovered == entry.id { toolbar(entry, message) } }
@@ -380,8 +398,8 @@ struct RadminChatWindow: View {
         }
     }
     private func announcement(_ text: String, at date: Date) -> some View {
-        Text(text).font(RadminFont.text(13)).multilineTextAlignment(.center)
-            .padding(.horizontal, 9).padding(.vertical, 3).background(colors.card, in: Capsule())
+        Text(text).font(RadminFont.text(13)).foregroundStyle(chat.message).multilineTextAlignment(.center)
+            .padding(.horizontal, 9).padding(.vertical, 3).background((chat.dark ? chat.panel : .white).opacity(0.9), in: Capsule())
             .help(date.formatted(date: .omitted, time: .shortened)).frame(maxWidth: .infinity).padding(.vertical, 7)
     }
     /// As on Windows, up to three emoji alone are enlarged.
@@ -392,7 +410,7 @@ struct RadminChatWindow: View {
     }
     private func profileDialog(_ member: Member) -> some View {
         RadminDialog(title: L("Профиль"), width: 320, close: { profile = nil }) {
-            HStack(spacing: 11) { MemberCircle(name: member.name, size: 50); Text(verbatim: member.name).font(RadminFont.text(17)).lineLimit(2) }
+            HStack(spacing: 11) { MemberCircle(id: member.id, name: member.name, size: 50); Text(verbatim: member.name).font(RadminFont.text(17)).lineLimit(2) }
             Divider()
             Label { Text(verbatim: member.address).textSelection(.enabled) } icon: { IconView(.address) }
             if member.id != model.deviceRID {
@@ -413,7 +431,7 @@ struct RadminChatWindow: View {
             }.buttonStyle(.plain)
         }.onExitCommand { blocking = nil }
     }
-    private static let danger = Color(red: 0.88, green: 0.22, blue: 0.25)
+    private static let danger = Color(rgb: 0xC44747)
     private func menu(_ member: Member) -> [MenuEntry] {
         var entries = [MenuEntry(title: L("Профиль"), symbol: .person) { profile = member }]
         if member.id != model.deviceRID {
@@ -442,9 +460,9 @@ struct RadminChatWindow: View {
     }
     private func day(_ date: Date) -> some View {
         HStack(spacing: 8) {
-            Rectangle().frame(height: 1).opacity(0.15)
-            Text(date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: Locale(identifier: InterfaceLanguage.current)))).font(RadminFont.text(11)).opacity(0.7).fixedSize()
-            Rectangle().frame(height: 1).opacity(0.15)
+            Rectangle().fill(chat.line).frame(height: 1)
+            Text(date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: Locale(identifier: InterfaceLanguage.current)))).font(RadminFont.text(11)).foregroundStyle(.gray).fixedSize()
+            Rectangle().fill(chat.line).frame(height: 1)
         }
     }
     private func details(_ network: EngineNetwork) -> some View {
@@ -454,38 +472,39 @@ struct RadminChatWindow: View {
                 IconView(.chats, size: 36).opacity(0.75)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(network.name).font(RadminFont.bold(15)).lineLimit(1)
-                    Text(L("Участники: %d", members.count)).font(RadminFont.text(12)).opacity(0.75)
+                    Text(L("Участники: %d", members.count)).font(RadminFont.text(12)).foregroundStyle(chat.secondary)
                 }
             }
             Divider()
-            Toggle(isOn: notifications(network.id)) { Label { Text(L("Уведомления")) } icon: { IconView(.bell) }.frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(RadminSwitchStyle(described: false))
+            Toggle(isOn: notifications(network.id)) { Label { Text(L("Уведомления")) } icon: { IconView(.bell) }.foregroundStyle(chat.secondary).frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(RadminSwitchStyle(described: false, chat: true))
             Divider()
-            Label { Text(L("Участники: %d", members.count)) } icon: { IconView(.people) }
+            Label { Text(L("Участники: %d", members.count)) } icon: { IconView(.people) }.foregroundStyle(chat.secondary)
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(members) { member in
                         HStack(spacing: 8) {
-                            MemberCircle(name: member.name)
+                            MemberCircle(id: member.id, name: member.name)
                                 .overlay(alignment: .bottomTrailing) { dot(member, restricted: model.chat.restricted[network.id]?.contains(member.id) == true) }
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(member.name).lineLimit(1)
-                                Text(verbatim: member.address).font(RadminFont.text(11)).opacity(0.7).textSelection(.enabled)
-                            }
+                                Text(verbatim: member.address).font(RadminFont.text(10)).textSelection(.enabled)
+                            }.foregroundStyle(chat.secondary)
                             Spacer(minLength: 2)
-                            if member.administrator { Text(L("Администратор").lowercased()).font(RadminFont.text(11)).foregroundStyle(colors.fieldFocus).lineLimit(1).minimumScaleFactor(0.8) }
-                        }.contentShape(Rectangle()).help(model.chat.restricted[network.id]?.contains(member.id) == true ? L("Ограничен") : "")
+                            if member.administrator { Text(L("Администратор").lowercased()).font(RadminFont.text(11)).foregroundStyle(chat.accent).lineLimit(1).minimumScaleFactor(0.8) }
+                        }.padding(.horizontal, 5).padding(.vertical, 6).contentShape(Rectangle()).modifier(HoverFill(fill: nil, hover: chat.hover, shape: Rectangle()))
+                            .help(model.chat.restricted[network.id]?.contains(member.id) == true ? L("Ограничен") : "")
                             .rightClickMenu { menu(member) }
                             .accessibilityElement(children: .combine).accessibilityValue(member.online ? L("В сети") : L("Не в сети"))
                     }
                 }
             }
-        }.padding(12).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+        }.padding(12).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
     }
     private func details(_ partner: Member, in conversation: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 11) { MemberCircle(name: partner.name, size: 50); Text(verbatim: partner.name).font(RadminFont.text(15)).lineLimit(2) }
+            HStack(spacing: 11) { MemberCircle(id: partner.id, name: partner.name, size: 50); Text(verbatim: partner.name).font(RadminFont.text(15)).lineLimit(2) }
             Divider()
-            Toggle(isOn: notifications(conversation)) { Label { Text(L("Уведомления")) } icon: { IconView(.bell) }.frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(RadminSwitchStyle(described: false))
+            Toggle(isOn: notifications(conversation)) { Label { Text(L("Уведомления")) } icon: { IconView(.bell) }.foregroundStyle(chat.secondary).frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(RadminSwitchStyle(described: false, chat: true))
             Divider()
             Label { Text(verbatim: partner.address).textSelection(.enabled) } icon: { IconView(.address) }
             Spacer(minLength: 0)
@@ -495,10 +514,13 @@ struct RadminChatWindow: View {
                     Label { Text(blocked ? L("Разблокировать") : L("Заблокировать")) } icon: { IconView(.block) }.foregroundStyle(Self.danger).contentShape(Rectangle())
                 }.buttonStyle(.plain)
             }
-        }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(colors.card, in: RoundedRectangle(cornerRadius: 6))
+        }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(chat.panel, in: RoundedRectangle(cornerRadius: 6))
     }
-    private func dot(_ member: Member, restricted: Bool = false) -> some View {
-        Circle().fill(restricted ? Self.danger : member.online ? colors.fieldFocus : Color.gray).frame(width: 10, height: 10).overlay(Circle().strokeBorder(colors.card, lineWidth: 1.5))
+    /// Blue when online, red when restricted, nothing for a member who is away.
+    @ViewBuilder private func dot(_ member: Member, restricted: Bool = false) -> some View {
+        if member.online || restricted {
+            Circle().fill(restricted ? chat.restricted : chat.accent).frame(width: 12, height: 12).overlay(Circle().strokeBorder(chat.panel, lineWidth: 1.7))
+        }
     }
     private func members(_ network: EngineNetwork) -> [Member] {
         guard let snapshot = model.snapshot else { return [] }

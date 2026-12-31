@@ -40,11 +40,9 @@
 "Тёмная" = "Întunecat";
 "Автоматически" = "Automat";
 "В сети" = "Online";
-"Ожидание адаптера" = "Se așteaptă adaptorul";
 "Не в сети" = "Offline";
 "Ошибка подключения" = "Eroare de conexiune";
 "Отключение…" = "Se deconectează…";
-"Регистрация…" = "Se înregistrează…";
 "Подключение…" = "Se conectează…";
 "Выход" = "Închide";
 "Справка" = "Ajutor";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Conectează VPN";
 "Скопировать IP-адрес" = "Copiază adresa IP";
 "Повторить" = "Reîncearcă";
-"Ожидаем подключение…" = "Se așteaptă conexiunea…";
 "Однократная настройка адаптера" = "Configurare unică a adaptorului";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Instalați o singură dată asistentul de sistem Radmin VPN. După aceea, conectarea și reconectarea nu vor cere parola de administrator pentru adaptor.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "Asistentul creează doar adaptorul Radmin. Motorul și cheile rămân în procesul dvs. de utilizator.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Serviciul adaptorului aparține altui utilizator al acestui Mac.";
 "Что-то пошло не так. Повторите попытку." = "Ceva nu a funcționat. Încercați din nou.";
 "Технические сведения" = "Detalii tehnice";
-"Ожидание ответа от сетевого адаптера" = "Se așteaptă răspuns din partea adaptorului de rețea";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Sunteți ultimul administrator. Dacă ieșiți, rețeaua va fi ștearsă pentru toți membrii.";
 "Выйти и удалить сеть" = "Ieși și șterge rețeaua";
 "Сеть удалена" = "Rețea ștearsă";

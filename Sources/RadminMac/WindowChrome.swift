@@ -46,6 +46,13 @@ struct WindowConfigurator: NSViewRepresentable {
     func updateNSView(_ view: Probe, context: Context) {}
 }
 
+/// Background of a row: its own color, or the hover color under the pointer.
+struct HoverFill<S: Shape>: ViewModifier {
+    let fill: Color?, hover: Color, shape: S
+    @State private var hovered = false
+    func body(content: Content) -> some View { content.background(fill ?? (hovered ? hover : .clear), in: shape).onHover { hovered = $0 } }
+}
+
 /// Title bar of the settings and chat windows.
 struct WindowBar: View {
     let title: String
@@ -63,13 +70,18 @@ struct WindowBar: View {
 /// Switch of the Windows client, with its state written beside it when needed.
 struct RadminSwitchStyle: ToggleStyle {
     var described = true
+    /// Blue switch of the Windows chat instead of the teal one of the settings.
+    var chat = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var scheme
-    private func track(_ on: Bool) -> Color { on ? Color(red: 0.08, green: 0.42, blue: 0.49) : (scheme == .dark ? Color(red: 0.12, green: 0.17, blue: 0.24) : Color(white: 0.75)) }
+    private func track(_ on: Bool) -> Color {
+        if chat { return on ? Color(rgb: 0x2196F3).opacity(0.5) : (scheme == .dark ? Color.white : Color.black).opacity(0.3) }
+        return on ? Color(red: 0.08, green: 0.42, blue: 0.49) : (scheme == .dark ? Color(red: 0.12, green: 0.17, blue: 0.24) : Color(white: 0.75))
+    }
     private func knob(_ on: Bool) -> some View {
         ZStack(alignment: on ? .trailing : .leading) {
             Capsule().fill(track(on)).frame(width: 30, height: 11)
-            Circle().fill(on ? Color(red: 0.0, green: 0.72, blue: 0.83) : .white).frame(width: 17, height: 17).shadow(color: .black.opacity(0.3), radius: 1)
+            Circle().fill(on ? (chat ? Color(rgb: 0x2196F3) : Color(red: 0.0, green: 0.72, blue: 0.83)) : chat && scheme == .dark ? Color(rgb: 0xBDBDBD) : .white).frame(width: 17, height: 17).shadow(color: .black.opacity(0.3), radius: 1)
         }.frame(width: 32, height: 18).animation(.easeOut(duration: 0.12), value: on)
     }
     func makeBody(configuration: Configuration) -> some View {
@@ -90,6 +102,7 @@ struct RadminSwitchStyle: ToggleStyle {
 struct RadminTitleBar: View {
     static let height: CGFloat = 40
     let colors: RadminColors
+    @Environment(\.controlActiveState) private var active
     var body: some View {
         HStack(spacing: 6) {
             if let logo = RadminAssets.logo {
@@ -102,7 +115,7 @@ struct RadminTitleBar: View {
         }.environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore).accessibilityLabel("Radmin VPN")
             .padding(.leading, 66).frame(maxWidth: .infinity).frame(height: Self.height)
-            .background(colors.titleBar)
+            .background(active == .inactive && colors.dark ? colors.panel : colors.titleBar)
             .background(WindowConfigurator())
     }
 }

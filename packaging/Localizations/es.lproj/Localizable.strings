@@ -40,11 +40,9 @@
 "Тёмная" = "Oscuro";
 "Автоматически" = "Automático";
 "В сети" = "En línea";
-"Ожидание адаптера" = "Esperando el adaptador";
 "Не в сети" = "Sin conexión";
 "Ошибка подключения" = "Error de conexión";
 "Отключение…" = "Desconectando…";
-"Регистрация…" = "Registrando…";
 "Подключение…" = "Conectando…";
 "Выход" = "Salir";
 "Справка" = "Ayuda";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Conectar la VPN";
 "Скопировать IP-адрес" = "Copiar la dirección IP";
 "Повторить" = "Reintentar";
-"Ожидаем подключение…" = "Esperando la conexión…";
 "Однократная настройка адаптера" = "Configuración única del adaptador";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Instala una sola vez el asistente del sistema de Radmin VPN. Después, conectar y reconectar no requerirá la contraseña de administrador para el adaptador.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "El asistente solo crea el adaptador de Radmin. El motor y las claves permanecen en tu proceso de usuario.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "El servicio del adaptador pertenece a otro usuario de este Mac.";
 "Что-то пошло не так. Повторите попытку." = "Algo salió mal. Inténtalo de nuevo.";
 "Технические сведения" = "Detalles técnicos";
-"Ожидание ответа от сетевого адаптера" = "Esperando respuesta del adaptador de red";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Eres el último administrador. Si sales, la red se eliminará para todos los miembros.";
 "Выйти и удалить сеть" = "Salir y eliminar la red";
 "Сеть удалена" = "Red eliminada";

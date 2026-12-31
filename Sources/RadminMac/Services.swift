@@ -121,8 +121,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         return (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
     /// As on Windows: the network is the title, with the member's initial beside it.
-    func post(network: EngineNetwork, text: String, member: String? = nil) { post(conversation: network.id, title: network.name, text: text, member: member) }
-    func post(conversation: String, title: String, text: String, member: String?) {
+    func post(network: EngineNetwork, text: String, member: MemberAvatar? = nil) { post(conversation: network.id, title: network.name, text: text, member: member) }
+    func post(conversation: String, title: String, text: String, member: MemberAvatar?) {
         let muted = (UserDefaults.standard.string(forKey: "mutedNetworks") ?? "").split(separator: ",").map(String.init)
         guard Self.enabled, !muted.contains(conversation), let center else { return }
         let content = UNMutableNotificationContent()
@@ -135,16 +135,16 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             try? await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
         }
     }
-    private static func avatar(_ name: String) -> URL? {
+    private static func avatar(_ member: MemberAvatar) -> URL? {
         let side = 128
         guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
                                             isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
               let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
-        NSColor(hue: MemberAvatar.hue(name), saturation: MemberAvatar.saturation, brightness: MemberAvatar.brightness, alpha: 1).setFill()
+        NSColor(member.color).setFill()
         NSBezierPath(ovalIn: NSRect(x: 0, y: 0, width: side, height: side)).fill()
-        let letter = NSAttributedString(string: MemberAvatar.initial(name), attributes: [.font: NSFont.systemFont(ofSize: 68), .foregroundColor: NSColor.white])
+        let letter = NSAttributedString(string: member.initial, attributes: [.font: NSFont.systemFont(ofSize: 68), .foregroundColor: NSColor.white])
         let size = letter.size()
         letter.draw(at: NSPoint(x: (CGFloat(side) - size.width) / 2, y: (CGFloat(side) - size.height) / 2))
         NSGraphicsContext.restoreGraphicsState()

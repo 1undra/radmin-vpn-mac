@@ -40,11 +40,9 @@
 "Тёмная" = "Fosc";
 "Автоматически" = "Automàtic";
 "В сети" = "En línia";
-"Ожидание адаптера" = "S’està esperant l’adaptador";
 "Не в сети" = "Sense connexió";
 "Ошибка подключения" = "Error de connexió";
 "Отключение…" = "S’està desconnectant…";
-"Регистрация…" = "S’està registrant…";
 "Подключение…" = "S’està connectant…";
 "Выход" = "Sortir";
 "Справка" = "Ajuda";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "Connectar la VPN";
 "Скопировать IP-адрес" = "Copiar l’adreça IP";
 "Повторить" = "Tornar a provar";
-"Ожидаем подключение…" = "S’està esperant la connexió…";
 "Однократная настройка адаптера" = "Configuració única de l’adaptador";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Instal·la una sola vegada l’assistent del sistema de Radmin VPN. Després, connectar i reconnectar no requerirà la contrasenya d’administrador per a l’adaptador.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "L’assistent només crea l’adaptador de Radmin. El motor i les claus es queden al teu procés d’usuari.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "El servei de l’adaptador pertany a un altre usuari d’aquest Mac.";
 "Что-то пошло не так. Повторите попытку." = "Alguna cosa ha anat malament. Torna-ho a provar.";
 "Технические сведения" = "Detalls tècnics";
-"Ожидание ответа от сетевого адаптера" = "S’està esperant la resposta de l’adaptador de xarxa";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Ets l’últim administrador. Si surts, la xarxa se suprimirà per a tots els membres.";
 "Выйти и удалить сеть" = "Sortir i suprimir la xarxa";
 "Сеть удалена" = "Xarxa suprimida";

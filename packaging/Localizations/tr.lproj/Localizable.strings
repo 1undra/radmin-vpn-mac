@@ -40,11 +40,9 @@
 "Тёмная" = "Koyu";
 "Автоматически" = "Otomatik";
 "В сети" = "Çevrimiçi";
-"Ожидание адаптера" = "Bağdaştırıcı bekleniyor";
 "Не в сети" = "Çevrimdışı";
 "Ошибка подключения" = "Bağlantı hatası";
 "Отключение…" = "Bağlantı kesiliyor…";
-"Регистрация…" = "Kaydediliyor…";
 "Подключение…" = "Bağlanıyor…";
 "Выход" = "Çık";
 "Справка" = "Yardım";
@@ -52,7 +50,6 @@
 "Подключить VPN" = "VPN’e Bağlan";
 "Скопировать IP-адрес" = "IP Adresini Kopyala";
 "Повторить" = "Yeniden Dene";
-"Ожидаем подключение…" = "Bağlantı bekleniyor…";
 "Однократная настройка адаптера" = "Tek seferlik bağdaştırıcı ayarı";
 "Установите системный помощник Radmin VPN один раз. После этого подключение и переподключение не требуют пароля администратора для адаптера." = "Radmin VPN sistem yardımcısını bir kez yükleyin. Bundan sonra bağlanmak ve yeniden bağlanmak için bağdaştırıcının yönetici parolası gerekmez.";
 "Помощник создаёт только адаптер Radmin. Движок и ключи остаются в вашем пользовательском процессе." = "Yardımcı yalnızca Radmin bağdaştırıcısını oluşturur. Motor ve anahtarlar kendi kullanıcı işleminizde kalır.";
@@ -131,7 +128,6 @@
 "Служба адаптера принадлежит другому пользователю этого Mac." = "Bağdaştırıcı hizmeti bu Mac’in başka bir kullanıcısına ait.";
 "Что-то пошло не так. Повторите попытку." = "Bir sorun oluştu. Yeniden deneyin.";
 "Технические сведения" = "Teknik ayrıntılar";
-"Ожидание ответа от сетевого адаптера" = "Ağ bağdaştırıcısından yanıt bekleniyor";
 "Вы последний администратор. При выходе сеть будет удалена для всех участников." = "Son yönetici sizsiniz. Ayrılırsanız ağ tüm üyeler için silinecek.";
 "Выйти и удалить сеть" = "Ayrıl ve Ağı Sil";
 "Сеть удалена" = "Ağ silindi";
